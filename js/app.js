@@ -26,6 +26,14 @@ const app = (() => {
   let state = fresh();
   try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (_) {}
   if (!FLOWS[state.flow]) state.flow = "short";
+  // Opening the address with ?first in it puts this browser back on a first issue, as a new
+  // customer who hasn't paid (the same as the "Back to the first issue" button). Photos are kept.
+  if (params.has("first")) {
+    Object.assign(state, { issueNo: 1, done: [], moreCopies: 0, copies: 1, paid: false, sent: false, member: false, subscribed: false, skippedAccount: false, thanked: false });
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
+    const rest = new URLSearchParams(location.search); rest.delete("first");       // the word comes out of the address, so a reload doesn't do it again
+    history.replaceState(null, "", location.pathname + (rest.toString() ? "?" + rest : "") + location.hash);
+  }
   // Once: anyone still on the longer flow from before is moved to the shorter one (the longer one stays in the menu).
   if (!state.seenShort) { state.seenShort = true; if (state.flow === "early") state.flow = "short"; }
   if (params.get("flow") && FLOWS[params.get("flow")]) state.flow = params.get("flow");

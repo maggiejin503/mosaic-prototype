@@ -11,12 +11,11 @@
 
      The headline, "Your magazine is ready", sits at the top, above the
      cover. Under the cover, the one choice: "Every month" or "Just once". The cover
-     stands alone, with nothing fanned out behind it. What "every month"
-     means is shown in one small line under the switch instead: November
-     (with their own cover beside it), then December, January, February,
-     arriving one after another; on "Just once" the later months fold
-     away. Extra copies pile up behind the cover as they are added. The
-     price rolls to match.
+     stands alone, with nothing fanned out behind it. One line under the
+     switch says what the choice means (for "Every month": when it renews,
+     and that it can be cancelled). Then the pay button, one line of
+     reassurance, and two quiet extras side by side: a small "Copies"
+     counter (extra copies pile up behind the cover) and "Pay with card". The price rolls to match.
      Everything fits on one screen; nothing scrolls. -->
 <section class="screen s-paywall" data-enter="fade">
   <div class="nav"><button class="back" data-go="back" aria-label="Back"></button><div class="t-wordmark" style="font-size:20px">mosaic</div><span style="width:44px"></span></div>
@@ -31,6 +30,9 @@
   <div class="pages grow" data-pages></div>
   <div class="under late" data-under><i class="dots" data-dots></i><span class="t-label muted" data-where>Cover</span></div>
 
+  <!-- The lower half, kept to five things in a clear order:
+       the choice, one line saying what it means, the button,
+       one line of reassurance, and two quiet extras. -->
   <div class="pad body late">
     <!-- The one choice -->
     <div class="switch" data-switch>
@@ -38,23 +40,20 @@
       <button data-set="plan=sub" data-on="plan=sub"><b>Every month</b><span>{{sub}} an issue</span></button>
       <button data-set="plan=single" data-on="plan=single"><b>Just once</b><span>{{single}}</span></button>
     </div>
-    <!-- What the choice means, shown: this month, then one each month after (or this month alone) -->
-    <div class="rhythm" data-rhythm>
-      <span class="m now"><img class="mini" alt="" data-mini>Nov</span><span class="m later" style="--n:1">Dec</span><span class="m later" style="--n:2">Jan</span><span class="m later" style="--n:3">Feb</span><span class="m later" style="--n:4">and on</span>
-    </div>
+    <!-- What it means, in one line (for a subscription, when it renews and that it can be cancelled) -->
     <p class="t-caption muted center means" data-means></p>
-
-    <div class="row copies" data-opt="copies=paywall|both">
-      <span><b>Copies</b><em>{{copy}} for each extra</em></span>
-      <div class="stepper"><button data-less aria-label="One fewer">−</button><span data-text="copies"></span><button data-more aria-label="One more">+</button></div>
-    </div>
   </div>
 
   <div class="paybar late">
-    <p class="vow">Change anything. Nothing prints until you approve it.</p>
     <button class="btn pay" data-pay><span class="paying"><span class="apple"></span> Pay <b class="roll" data-total></b></span><span class="going">Continue</span></button>
-    <p class="t-caption muted center" data-show="plan=sub" data-renew>Then {{sub}} on the 1st of each month until you cancel.</p>
-    <button class="link" data-card>Pay with card instead</button>
+    <p class="vow">Change anything. Nothing prints until you approve it.</p>
+    <!-- The extras: how many copies, and paying by card. Quiet, side by side. -->
+    <div class="extras">
+      <span class="copies" data-opt="copies=paywall|both">
+        <span class="stepper" data-stepper><em>Copies</em><button data-less aria-label="One fewer">−</button><span data-text="copies"></span><button data-more aria-label="One more">+</button></span>
+      </span>
+      <button class="link" data-card>Pay with card</button>
+    </div>
   </div>
   <div class="hint">Swipe to see inside</div>
 
@@ -178,25 +177,21 @@
   .s-paywall .switch button.on { color: var(--ink); }
   .s-paywall .switch b { font: 600 15px/20px var(--sans); }
   .s-paywall .switch span { font: 400 13px/17px var(--sans); }
-  .s-paywall .means { min-height: 18px; margin-top: -4px; }
-  /* The line of months: this one in ink with their cover beside it, the ones to come in grey */
-  .s-paywall .rhythm { display: flex; align-items: center; justify-content: center; height: 24px; font: 500 11px/14px var(--sans); letter-spacing: 1.4px; text-transform: uppercase; color: #a4a4a8; white-space: nowrap; }
-  .s-paywall .rhythm .m { display: inline-flex; align-items: center; }
-  .s-paywall .rhythm .now { color: var(--ink); }
-  .s-paywall .rhythm .mini { width: 17px; height: 22px; margin-right: 7px; object-fit: cover; border-radius: 1.5px; box-shadow: 0 0 0 .5px rgba(18,18,18,.15), 0 2px 5px rgba(0,0,0,.18); }
-  /* Each later month is joined on by a short line, and arrives after the one before it */
-  .s-paywall .rhythm .later { max-width: 90px; overflow: hidden; transition: max-width .5s var(--ease), opacity .4s ease, translate .5s var(--spring); transition-delay: calc(var(--n) * 70ms); }
-  .s-paywall .rhythm .later::before { content: ""; flex: none; width: 14px; height: 1px; margin: 0 8px; background: currentColor; opacity: .6; }
-  /* Just once: the months to come fold away, and this one stands by itself */
-  .s-paywall .rhythm.once .later { max-width: 0; opacity: 0; translate: -8px 0; transition-delay: 0s; }
+  .s-paywall .means { min-height: 18px; margin-top: -2px; }
   .s-paywall .body .row { display: flex; align-items: center; justify-content: space-between; padding: 8px 2px 0; border: 0; border-top: 1px solid var(--rule); }
   .s-paywall .body .row b { font: 600 15px/20px var(--sans); }
   .s-paywall .body .row em { font: 400 13px/18px var(--sans); color: var(--muted); font-style: normal; margin-left: 8px; }
   .stepper { display: flex; align-items: center; gap: 12px; font: 600 16px/1 var(--sans); }
   .stepper button { width: 30px; height: 30px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1px var(--rule); font-size: 18px; line-height: 1; }
 
-  .s-paywall .paybar { flex: none; padding: 8px var(--gutter) 4px; display: grid; gap: 6px; justify-items: center; }
-  .s-paywall .vow { font: 500 13px/18px var(--sans); text-align: center; }
+  .s-paywall .paybar { flex: none; padding: 12px var(--gutter) 4px; display: grid; gap: 8px; justify-items: center; }
+  .s-paywall .vow { font: 400 13px/18px var(--sans); color: var(--muted); text-align: center; }
+  /* The two quiet extras under it */
+  .s-paywall .extras { display: flex; align-items: center; justify-content: center; gap: 20px; min-height: 32px; }
+  .s-paywall .extras .link { padding: 4px 4px; }
+  .s-paywall .extras .stepper { gap: 9px; font: 600 14px/1 var(--sans); }
+  .s-paywall .extras .stepper em { font: 400 13px/18px var(--sans); color: var(--muted); font-style: normal; margin-right: 2px; }
+  .s-paywall .extras .stepper button { width: 26px; height: 26px; font-size: 16px; }
   .s-paywall .btn.pay { gap: 6px; }
   .s-paywall .btn.pay .paying { display: flex; gap: 6px; align-items: center; }
   /* Nothing to pay (a subscriber's issue for the month): the button simply goes on */
@@ -205,7 +200,7 @@
   .s-paywall .btn.pay b { font-weight: 500; }
   .s-paywall .paybar .link { padding: 2px 8px; }
   .s-paywall [hidden] { display: none !important; }
-  @media (max-height: 740px) { .s-paywall h1 { font-size: 25px; line-height: 27px; } .s-paywall .body { gap: 7px; } .s-paywall .means, .s-paywall .lede { display: none; } }
+  @media (max-height: 740px) { .s-paywall h1 { font-size: 25px; line-height: 27px; } .s-paywall .body { gap: 7px; } .s-paywall .lede { display: none; } }
 
   /* ── The assembly ── */
   .s-paywall .assemble { position: absolute; inset: 0; z-index: 20; background: var(--paper); transition: opacity .45s ease; overflow: hidden; }
@@ -288,7 +283,7 @@
 
   // Each piece is as tall as the room allows, and the first and last can reach the middle.
   function size() {
-    const H = Math.min(pages.clientHeight - 52, 312), W = pages.clientWidth; if (H <= 0) return;
+    const H = Math.min(pages.clientHeight - 52, 350), W = pages.clientWidth; if (H <= 0) return;
     const kids = [...pages.children], widths = kids.map((el) => {
       const sealed = el.classList.contains("sealed");
       // The mosaic of held-back pages: as wide as lets its rows and the two lines under it fit the height.
@@ -331,14 +326,14 @@
   // A further issue this month is a one-off: no switch, one price.
   const another = app.another();
   if (another) {
-    $("[data-switch]").remove(); $("[data-renew]").remove(); $("[data-rhythm]").remove();
+    $("[data-switch]").remove();
     if (!first) $("[data-headline]").textContent = `Print your ${app.vars().nth} ${MONTH.name}`;
   }
 
   // Already a subscriber (signed in to an existing account): this month's
   // issue is covered. No switch, nothing to pay unless they add copies.
   const covered = app.covered();
-  if (covered) { $("[data-switch]")?.remove(); $("[data-renew]")?.remove(); $("[data-rhythm]")?.remove(); screen.querySelectorAll('.sheet [data-show^="plan="]').forEach((el) => el.remove()); }
+  if (covered) { $("[data-switch]")?.remove(); screen.querySelectorAll('.sheet [data-show^="plan="]').forEach((el) => el.remove()); }
 
   // The copies they are buying, piled behind the cover.
   function copies() {
@@ -354,20 +349,16 @@
 
   // Everything that follows the choice: the line of months, the words under it, the total.
   // Adding or removing a copy brings the cover back to the middle, so the pile is seen.
-  const mini = $("[data-mini]"), cp = issue.photos[-1];
-  if (mini && cp) { mini.src = cp.src; mini.style.objectPosition = `${(cp.fx ?? 0.5) * 100}% ${(cp.fy ?? 0.5) * 100}%`; } else mini?.remove();
   let settled = false, hadCopies = state.copies;
   app.onRefresh(() => {
     const monthly = !another && state.plan === "sub";
     if (settled && state.copies !== hadCopies && pages.scrollLeft > 4) pages.scrollTo({ left: 0, behavior: app.still ? "auto" : "smooth" });
     hadCopies = state.copies;
-    $("[data-rhythm]")?.classList.toggle("once", !monthly);
     $("[data-switch]")?.classList.toggle("right", state.plan !== "sub");
     const free = covered && state.copies < 2;
     $("[data-pay]").classList.toggle("free", free); $("[data-card]").hidden = free;
     $("[data-means]").textContent = covered ? (free ? "Included in your subscription. Nothing to pay." : "The issue is included in your subscription. You pay only for the extra copies.") : another ? (state.subscribed ? `A one-off at the subscriber price, ${app.vars().issuePrice}. Your subscription covers one issue a month.` : `A one-off, ${app.vars().issuePrice}, like your first.`)
-      : monthly ? "" : "One issue, one payment. Nothing after.";      // every month: the line of months says it
-    $("[data-means]").hidden = !$("[data-means]").textContent;
+      : monthly ? `Then ${app.vars().sub} on the 1st of each month. Cancel any time.` : "One issue, one payment. Nothing after.";
     Parts.roll($("[data-total]"), app.vars().total);
     const row = $("[data-extra]"); if (row) row.hidden = state.copies < 2;
     copies();
