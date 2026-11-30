@@ -1,0 +1,110 @@
+<!-- We write the words. Their real pages go by, one at a time, and the
+     captions and stories type themselves onto each in the page's own type,
+     right where they will print. Lines they wrote themselves are already
+     there and are left alone.
+     In the main flow this comes after paying, and only if they asked for
+     it, so the AI writer only ever works for customers who want it.
+     -->
+<section class="screen s-building" data-enter="fade">
+  <div class="t-label muted top">Writing your words</div>
+  <div class="w-stage" data-stage></div>
+  <div class="t-label where" data-where>&nbsp;</div>
+  <div class="progress"><div class="run"><i data-run></i></div><div class="t-caption muted" data-count>Reading your photos</div></div>
+  <p class="t-caption muted note">Stay on this page. You’ll see every line before anything prints.</p>
+</section>
+
+<style>
+  .s-building { align-items: center; }
+  .s-building .top { margin-top: 22px; }
+  /* Where the pages come and go */
+  /* The page takes all the room the screen has: as wide as the screen allows, or as tall, whichever comes first */
+  .s-building .w-stage { flex: 1; min-height: 0; width: 100%; margin-top: 14px; display: grid; place-items: center; container-type: size; }
+  .s-building .w-page { grid-area: 1 / 1; width: min(86cqw, 74cqh); transition: transform .5s var(--ease), opacity .4s ease; }
+  .s-building .w-page.wide { width: min(94cqw, 148cqh); }
+  .s-building .w-page.pre { opacity: 0; transform: translateX(46%) rotate(5deg) scale(.94); }
+  .s-building .w-page.post { opacity: 0; transform: translateX(-52%) rotate(-6deg) scale(.92); }
+  /* The box being written in gets a faint wash while the words arrive */
+  .s-building .w-page .mag-text.writing { background: rgba(252,168,31,.16); box-shadow: 0 0 0 .6cqh rgba(252,168,31,.16); transition: background .5s, box-shadow .5s; }
+  .s-building .w-page .mag-text { transition: background .8s, box-shadow .8s; }
+  .s-building .where { margin-top: 12px; }
+  .s-building .progress { margin-top: 14px; width: 200px; display: grid; gap: 8px; text-align: center; }
+  .s-building .progress .run { height: 3px; }
+  .s-building .note { margin: 10px 44px 26px; text-align: center; }
+  .s-building .who { margin: 18px 20px 0; align-self: stretch; padding: 16px; border-radius: 24px; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.1), 0 0 0 .5px rgba(18,18,18,.06); display: grid; gap: 10px; text-align: center; animation: rise-in .6s var(--ease) 1.2s both; }
+  .s-building .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .s-building .pair[data-name] { grid-template-columns: 1fr auto; }
+  .s-building [hidden] { display: none; }
+</style>
+
+<script>
+  app.ensureIssue(); app.ensureCover();
+  const $ = (q) => screen.querySelector(q), state = app.state;
+  const stage = $("[data-stage]");
+  const seconds = app.opt("speed") === "real" ? 45 : 9;
+  if (state.askedFor) $(".who")?.remove();      // already answered, after picking photos
+  let done = false, asked = !$(".who"), started = Date.now();
+
+  // The pages as they will read once written (their own lines included).
+  const issue = app.issue({ all: true });
+  const keyOf = (role) => (role === "description" ? "note" : "caption");
+  const theirs = (t) => { const p = app.photo(state.layout[t.photo]); return Boolean(p && p.own && p.own[keyOf(t.role)] !== undefined); };
+  // Pages with something for the writer to write, in reading order.
+  const pages = Magazine.pages().filter((page) => (page.textSlots || []).some((t) => !t.source && issue.photos[t.photo] && !theirs(t) && issue.photos[t.photo][keyOf(t.role)]));
+  const lines = new Set(); for (const page of pages) for (const t of page.textSlots) if (!t.source && issue.photos[t.photo] && !theirs(t)) lines.add(t.photo + t.role);
+
+  // How many pages there is time to show, and how long each gets.
+  const shown = seconds < 20 ? pages.filter((_, i) => i % Math.ceil(pages.length / 4) === 0).slice(0, 4) : pages;
+  const each = seconds * 1000 * 0.94 / Math.max(1, shown.length);
+  const wait = (ms) => new Promise((r) => app.later(ms, r));
+
+  (async () => {
+    await wait(250);
+    for (const page of shown) {
+      if (done && !app.still) break;
+      const el = Magazine.draw(page, issue);
+      el.classList.add("leaf", "w-page", "pre"); if (page.pageSpan === 2) el.classList.add("wide");
+      const old = stage.firstElementChild;
+      if (old) { old.classList.add("post"); app.later(450, () => old.remove()); }
+      stage.appendChild(el);
+      Magazine.fit(el);                            // sizes settle with the full words in place…
+      const boxes = [...el.querySelectorAll(".mag-text:not([data-source]):not(.empty)")].filter((b) => !theirs({ photo: Number(b.dataset.photo), role: b.dataset.role }));
+      const words = boxes.map((b) => { const span = b.firstElementChild, text = span.textContent; span.textContent = ""; return { b, span, text }; });   // …then they are emptied, to be typed back in
+      $("[data-where]").textContent = page.kind === "cover-inside" ? "Inside front cover" : page.pageSpan === 2 ? `Pages ${page.firstPage} and ${page.firstPage + 1}` : `Page ${page.firstPage}`;
+      await wait(40); el.classList.remove("pre");
+      await wait(420);
+      const typing = Math.max(500, each - 1300);    // the time the typing has
+      for (const w of words) { w.b.classList.add("writing"); Parts.type(w.span, w.text, Math.max(24, w.text.length / (typing / 1000))); }
+      Haptics.tick();
+      await wait(typing + 150);
+      for (const w of words) w.b.classList.remove("writing");
+      await wait(Math.max(200, each - typing - 620));
+    }
+  })();
+
+  // The count runs with the clock.
+  const tick = setInterval(() => {
+    const t = Math.min(1, (Date.now() - started) / (seconds * 1000));
+    $("[data-run]").style.width = t * 100 + "%";
+    $("[data-count]").textContent = t < 0.08 ? "Reading your photos" : t < 1 ? `${Math.round(t * lines.size)} of ${lines.size} lines written` : "All written";
+    if (t >= 1) { clearInterval(tick); done = true; state.written = true; app.save(); Haptics.success(); finish(); }
+  }, 100);
+  app.onLeave(() => { clearInterval(tick); done = true; });
+
+  // Normally on to the next step. Asked for later, from the pages, it goes back to them.
+  function finish() {
+    if (!(done && asked) || app.bare) return;
+    const back = app.state.afterWriting; app.state.afterWriting = null; app.state.words = "ai"; app.save();
+    app.later(asked === "now" ? 900 : 300, () => app.go(back || "next", "fade"));
+  }
+
+  // Who it's for.
+  function answer(name) {
+    app.state.dedication = name; app.state.askedFor = true; app.save(); Haptics.tap();
+    $("[data-ask]").hidden = true; $("[data-name]").hidden = true;
+    const a = $("[data-answer]"); a.hidden = false; a.textContent = name ? `For ${name}. It goes on the cover.` : "For you. Your name goes on the cover.";
+    asked = "now"; finish();
+  }
+  $("[data-me]")?.addEventListener("click", () => answer(""));
+  $("[data-other]")?.addEventListener("click", () => { $("[data-ask]").hidden = true; $("[data-name]").hidden = false; $("[data-name] input").focus(); });
+  $("[data-save]")?.addEventListener("click", () => { const v = $("[data-name] input").value.trim(); if (v) answer(v); });
+</script>

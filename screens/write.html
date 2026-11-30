@@ -1,0 +1,163 @@
+<!-- Writing their own words: one photo at a time. At the top, the whole
+     page those words belong to, with the spot for them marked: what they
+     type lands there as they type it, in the page's own type. Then a
+     question to get them started, and the boxes this photo has on its page (a caption,
+     a description, or both), each with the room the design allows.
+     Anything can be left blank and come back to. "Write them for me" is
+     always there, top right, for a change of mind. -->
+<section class="screen s-write" data-enter="fade">
+  <div class="nav">
+    <button class="back" data-prev aria-label="Back"></button>
+    <div class="t" data-count></div>
+    <button class="link forme" data-sheet="#askai">Write them for me</button>
+  </div>
+  <div class="run"><i data-run></i></div>
+
+  <div class="body grow">
+    <div class="live" data-live>
+      <!-- When the photo itself sits on another page, it is shown here so they know which one it is. -->
+      <div class="thumb" data-thumb hidden><img alt="" data-photo><span>This photo</span></div>
+    </div>
+    <div class="t-label muted" data-where></div>
+    <h2 data-ask></h2>
+
+    <div data-caption>
+      <div class="t-label lab">Caption</div>
+      <input class="field" data-field="caption" placeholder="A short line beside the photo" enterkeyhint="next">
+      <div class="t-caption muted left" data-left="caption"></div>
+    </div>
+    <div data-note>
+      <div class="t-label lab">Description</div>
+      <textarea class="field" rows="4" data-field="note" placeholder="Where you were, who you were with, how it went"></textarea>
+      <div class="t-caption muted left" data-left="note"></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <button class="btn" data-next>Next</button>
+    <button class="link" data-go="next" style="justify-self:center">Finish later, go to my pages</button>
+  </div>
+
+  <!-- Sheet: changing their mind -->
+  <div class="sheet" id="askai">
+    <div class="body center">
+      <div class="t-title">Have the words written for you?</div>
+      <p class="t-body muted" style="margin:8px 12px 18px">Captions and stories are written for every empty box, from the photos themselves. Anything you’ve written stays exactly as it is.</p>
+      <button class="btn" data-ai-all>Write them for me</button>
+      <button class="link" data-close style="margin-top:6px">Keep writing my own</button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .s-write .nav { padding: 0 6px; }
+  .s-write .nav .forme { font-size: 13px; padding: 8px 10px; min-width: 0; width: auto; }
+  .s-write .run { margin: 0 var(--gutter); height: 3px; flex: none; }
+  .s-write .body { overflow-y: auto; padding: 16px var(--gutter) 10px; display: grid; gap: 10px; align-content: start; scrollbar-width: none; }
+  .s-write .body::-webkit-scrollbar { display: none; }
+  /* The live page: the whole page, nothing cut off, on a clear ground */
+  .s-write .live { position: relative; height: 270px; display: grid; place-items: center; }
+  .s-write .live .mag-page { flex: none; border-radius: 2px; box-shadow: 0 0 0 .5px rgba(18,18,18,.1), 0 10px 26px rgba(0,0,0,.13); }
+  /* Where this photo's words go: a soft gold marker while it is empty, nothing once it is filled */
+  .s-write .live .mag-text.mine.empty { background: rgba(252,168,31,.32); border-radius: .4cqh; }
+  /* Words landing: a wash that fades as they settle */
+  .s-write .live .mag-text.land { animation: land-words .7s ease; }
+  @keyframes land-words { from { background: rgba(252,168,31,.5); } }
+  .s-write .thumb { position: absolute; z-index: 9100; left: 0; bottom: 6px; display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 999px; background: rgba(255,255,255,.92); box-shadow: 0 4px 14px rgba(0,0,0,.16); font: 500 12px/16px var(--sans); }
+  .s-write .thumb img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; }
+  .s-write [data-where] { text-align: center; margin-top: 4px; }
+  .s-write h2 { font: italic 400 24px/27px var(--serif); text-align: center; margin: 0 10px 4px; }
+  .s-write .lab { margin-bottom: 6px; }
+  .s-write textarea.field { resize: none; }
+  .s-write .left { margin-top: 4px; text-align: right; }
+  .s-write .foot { display: grid; gap: 8px; }
+  /* Moving on: the next page swings in like a page being turned (from the other side when going back) */
+  .s-write .live { perspective: 1000px; }
+  .s-write .live .mag-page.swing { animation: live-swing .6s var(--ease) backwards; transform-origin: 0 50%; }
+  .s-write .live .mag-page.swing.back { animation-name: live-swing-back; transform-origin: 100% 50%; }
+  @keyframes live-swing { from { opacity: 0; transform: translateX(46px) rotateY(-52deg); } }
+  @keyframes live-swing-back { from { opacity: 0; transform: translateX(-46px) rotateY(52deg); } }
+  .s-write h2.ask-in { animation: ask-in .6s var(--ease) .12s backwards; }
+  @keyframes ask-in { from { opacity: 0; translate: 0 10px; filter: blur(4px); } }
+  .s-write .turn { animation: write-turn .35s var(--ease); }
+  @keyframes write-turn { from { opacity: 0; transform: translateX(22px); } }
+  .s-write [hidden] { display: none !important; }
+</style>
+
+<script>
+  app.ensureIssue(); app.ensureCover();
+  const $ = (q) => screen.querySelector(q), state = app.state;
+  if (state.words !== "self") { state.words = "self"; app.save(); }
+
+  // Every photo that has room for words on its page, in page order.
+  const order = new Map(Magazine.design.pages.map((p, i) => [p.name, p.firstPage || 0]));
+  const items = Magazine.slots()
+    .map((slot) => ({ slot, photo: app.photo(state.layout[slot.id]), texts: Magazine.textSlotsFor(slot.id) }))
+    .filter((it) => it.photo && it.texts.length)
+    .sort((a, b) => order.get(a.texts[0].page) - order.get(b.texts[0].page));
+
+  // A question to start from. They rotate; a one-line box gets a simpler ask.
+  const QUESTIONS = ["What do you want to remember about this?", "Who’s here, and what were you doing?", "What happened right before, or right after?",
+                     "What was going on that day?", "What would you tell a friend about this?", "Why did you choose this one?"];
+
+  // Start at the first one still empty, so coming back picks up where they left off.
+  let at = Math.max(0, items.findIndex((it) => it.texts.some((t) => !app.word(it.photo, t.role === "description" ? "note" : "caption"))));
+  const count = (key) => { const f = $(`[data-field="${key}"]`); $(`[data-left="${key}"]`).textContent = `${f.maxLength - f.value.length} left`; };
+
+  function show(turn) {
+    const it = items[at];
+    if (!it) return app.go("next", "fade");
+    $("[data-count]").textContent = `${at + 1} of ${items.length}`;
+    $("[data-run]").style.width = (at + 1) / items.length * 100 + "%";
+    $("[data-photo]").src = it.photo.src;
+    const page = Magazine.pageNamed(it.texts[0].page);
+    drawLive(it, page, turn);
+    $("[data-where]").textContent = page.kind === "cover-inside" ? "Its words are inside the front cover" : `Its words are on page ${page.firstPage}`;
+    const story = it.texts.some((t) => t.role === "description");
+    $("[data-ask]").textContent = story ? QUESTIONS[at % QUESTIONS.length] : "A short line for this one";
+    for (const [role, key] of [["caption", "caption"], ["description", "note"]]) {
+      const t = it.texts.find((x) => x.role === role), block = $(key === "caption" ? "[data-caption]" : "[data-note]"), field = $(`[data-field="${key}"]`);
+      block.hidden = !t;
+      if (!t) continue;
+      field.maxLength = t.max || 400; field.value = app.word(it.photo, key); count(key);
+    }
+    $("[data-next]").textContent = at === items.length - 1 ? "Done" : "Next";
+    if (turn) { const ask = $("[data-ask]"); ask.classList.remove("ask-in"); void ask.offsetWidth; ask.classList.add("ask-in"); $(".body").scrollTop = 0; }
+  }
+
+  // The live page: the whole page (or the whole spread) these words sit on,
+  // as large as the space allows.
+  let livePage = null;
+  function drawLive(it, page, turn) {
+    const live = $("[data-live]");
+    live.querySelector(".mag-page")?.remove();
+    const el = Magazine.draw(page, app.issue());
+    const ratio = parseFloat(el.style.aspectRatio);
+    live.style.height = it.texts.length > 1 ? "236px" : "";      // two boxes to fill: the page gives up a little height so nothing scrolls
+    el.style.width = Math.min(live.clientWidth - 4, (live.clientHeight - 20) * ratio) + "px";
+    if (turn) el.classList.add("swing", ...(turn === "back" ? ["back"] : []));
+    live.prepend(el);
+    el.querySelectorAll(`.mag-text[data-photo="${it.slot.id}"]:not([data-source])`).forEach((b) => b.classList.add("mine"));
+    Magazine.fit(el);
+    livePage = el;
+    $("[data-thumb]").hidden = (page.photoSlots || []).some((s) => s.id === it.slot.id);
+    // With two boxes to fill, the description is a line shorter so everything fits without scrolling.
+    $("[data-field=note]").rows = it.texts.length > 1 ? 3 : 4;
+  }
+  // What they type is saved as they type, is theirs, and lands on the page above.
+  screen.querySelectorAll("[data-field]").forEach((f) => f.addEventListener("input", () => {
+    const it = items[at], key = f.dataset.field, role = key === "note" ? "description" : "caption";
+    it.photo.own = { ...it.photo.own, [key]: f.value }; app.save(); count(key);
+    livePage?.querySelectorAll(`.mag-text.mine[data-role="${role}"]`).forEach((b) => {
+      b.firstElementChild.textContent = f.value; b.classList.toggle("empty", !f.value);
+      b.style.setProperty("--k", 1); b.classList.remove("land"); void b.offsetWidth; b.classList.add("land");
+    });
+    if (livePage) Magazine.fit(livePage);
+  }));
+  $("[data-field=caption]").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); const n = $("[data-note]"); if (!n.hidden) $("[data-field=note]").focus(); else $("[data-next]").click(); } });
+  $("[data-next]").addEventListener("click", () => { Haptics.tick(); if (at >= items.length - 1) return app.go("next", "fade"); at += 1; show(true); });
+  $("[data-prev]").addEventListener("click", () => { if (at === 0) return app.go("back"); at -= 1; show("back"); });
+  // A change of mind: our writing screen fills every box they left empty.
+  $("[data-ai-all]").addEventListener("click", () => { app.closeSheet(); state.words = "ai"; state.afterWriting = null; app.save(); app.go("building", "fade"); });
+  show(false);
+</script>

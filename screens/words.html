@@ -1,0 +1,32 @@
+<!-- The words: written for them, or by them. Nothing is written until they
+     choose. (In the main flow this choice sits on the "paid" screen; this
+     is the same choice as a screen of its own, for flows that need it.) -->
+<section class="screen s-words" data-enter="fade">
+  <div class="breathing"><i></i><i></i><i></i><i></i></div>
+  <div class="grow"></div>
+  <div class="kicker">The captions and stories</div>
+  <h1 class="h-print">Who writes the words?</h1>
+  <p class="t-body muted">We can write them from the photos themselves: where, when, what was going on. Or you can write your own.</p>
+  <div class="grow"></div>
+  <div class="foot">
+    <button class="btn" data-words="ai">Write them for me</button>
+    <button class="btn line" data-words="self">I’ll write my own</button>
+    <p class="t-caption muted center">You can switch, or change any line, before it prints.</p>
+  </div>
+</section>
+
+<style>
+  .s-words { align-items: center; text-align: center; }
+  .s-words h1 { margin-top: 12px; font-size: 38px; line-height: 40px; }
+  .s-words .breathing { display: none; }
+  .s-words p.t-body { margin: 16px 40px 0; }
+  .s-words .foot { align-self: stretch; display: grid; gap: 8px; }
+</style>
+
+<script>
+  app.ensureIssue();
+  screen.querySelectorAll("[data-words]").forEach((b) => b.addEventListener("click", () => {
+    app.state.words = b.dataset.words; app.save();
+    app.go(b.dataset.words === "ai" ? "building" : "write", "fade");
+  }));
+</script>

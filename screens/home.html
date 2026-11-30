@@ -1,0 +1,259 @@
+<!-- Home: this month's issue, and what they can do next.
+
+     The card at the top is the issue they are on, and follows where it is:
+       nothing started   → start it
+       made, not ordered → see it and order
+       paid, not sent    → look through and send
+       sent              → where it is, and a way to look at it
+     Under it, once an issue is sent:
+       MORE OF THIS MONTH  another copy of it, or another issue altogether
+       NEXT                next month, and (for single buyers) the subscription
+     Issues already sent this month, when a further one is being made, are
+     listed in between. -->
+<section class="screen s-home" data-enter="fade">
+  <!-- Everything scrolls inside this, so the tab bar, the back button and the sheets stay put. -->
+  <div class="inner grow">
+  <header class="pad"><div class="t-voice">{{hi}}</div></header>
+
+  <div class="stack pad cascade">
+    <!-- This issue -->
+    <div class="hero" data-hero>
+      <button class="cover" data-go="edit" data-coverbtn><div data-cover></div></button>
+      <div class="about">
+        <div class="t-label muted" data-month></div>
+        <div class="state" data-state></div>
+        <p class="t-caption muted" data-say></p>
+      </div>
+      <ol class="stages" data-rail hidden><li>Ordered</li><li>Printing</li><li>Shipped</li><li>At your door</li></ol>
+      <button class="btn" data-main></button>
+    </div>
+
+    <!-- Someone who signed in to an account they already had: their earlier issues, a tap from the shelf -->
+    <div data-shelf hidden>
+      <div class="kicker head">On your shelf</div>
+      <div class="list">
+        <button class="item" data-go="stack">
+          <span class="past" data-past></span>
+          <div><b data-past-count></b><p data-past-names></p></div><i class="chev"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Issues from this month already sent, while a further one is being made -->
+    <div data-done hidden>
+      <div class="kicker head">Already sent</div>
+      <div class="list" data-done-list></div>
+    </div>
+
+    <!-- More of this month: shown once the issue above is sent -->
+    <div data-more hidden>
+      <div class="kicker head">More of {{month}}</div>
+      <div class="list">
+        <button class="item" data-sheet="#copy">
+          <div><b>Another copy</b><p>The same issue again, shipped to you or to anyone.</p><p class="got" data-copies-got hidden></p></div>
+          <span class="price">{{copy}}</span><i class="chev"></i>
+        </button>
+        <button class="item" data-sheet="#another">
+          <div><b>Another issue</b><p>A second {{month}} magazine, from different photos.</p></div>
+          <span class="price" data-second-price></span><i class="chev"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Next month, and the subscription for those who bought one issue -->
+    <div data-next hidden>
+      <div class="kicker head">Next</div>
+      <div class="list">
+        <div class="item still soon"><span class="days" data-days></span><div><b data-days-line></b><p data-next-say></p></div></div>
+        <button class="item" data-subscribe hidden>
+          <div><b>Make it monthly</b><p>{{sub}} an issue instead of {{single}}. Skip or cancel any time.</p></div>
+          <span class="price">{{sub}}</span><i class="chev"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="under-tabs"></div>
+  </div>
+
+  <!-- Sheet: another copy of the issue just sent -->
+  <div class="sheet" id="copy">
+    <div class="body">
+      <div class="t-title center">Another copy of {{month}}</div>
+      <p class="t-caption muted center" style="margin:6px 20px 16px">Printed right away and shipped on its own. Your first order isn’t touched.</p>
+      <div class="line"><span>Copies</span><div class="stepper"><button data-less aria-label="One fewer">−</button><span data-n>1</span><button data-more aria-label="One more">+</button></div></div>
+      <div class="line"><span>Send to</span><div class="seg2"><button class="on" data-to="me">My address</button><button data-to="other">Someone else</button></div></div>
+      <input class="field" data-address placeholder="Their name and address" hidden>
+      <div class="line total"><span>Total</span><b class="roll" data-copy-total></b></div>
+      <button class="btn pay" data-copy-pay> Pay</button>
+    </div>
+  </div>
+
+  <!-- Sheet: another issue this month -->
+  <div class="sheet" id="another">
+    <div class="body center">
+      <div class="t-title">Another {{month}} issue?</div>
+      <p class="t-body muted" style="margin:8px 14px 6px">A separate magazine from a different set of photos: a trip, a birthday, one for a friend. The issue you’ve sent stays exactly as it is.</p>
+      <p class="t-caption muted" style="margin:0 14px 18px" data-another-price></p>
+      <button class="btn" data-start-another>Pick its photos</button>
+      <button class="link" data-close style="margin-top:6px">Not now</button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .s-home .inner { overflow-y: auto; scrollbar-width: none; }
+  .s-home .inner::-webkit-scrollbar { display: none; }
+  .s-home header { flex: none; padding-top: 16px; padding-bottom: 14px; }
+  .s-home.has-back header { padding-left: 58px; padding-top: 7px; }
+  .s-home .stack { display: grid; gap: 26px; }
+
+  /* The issue they are on */
+  .s-home .hero { position: relative; display: grid; grid-template-columns: 118px 1fr; column-gap: 22px; row-gap: 24px; align-items: center; padding: 22px 16px 18px; border-radius: 26px;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--tint, #e9e9ee) 26%, #fff), color-mix(in srgb, var(--tint, #e9e9ee) 9%, #fff) 70%); transition: background 1s; }
+  /* The cover can be tilted under a finger; a soft shadow in its own colour sits beneath it */
+  .s-home .hero .cover { position: relative; box-shadow: 0 16px 30px -8px color-mix(in srgb, var(--tint, #000) 55%, rgba(0,0,0,.35)), 0 3px 8px rgba(0,0,0,.1); }
+  .s-home .hero .cover.held { box-shadow: 0 26px 40px -10px color-mix(in srgb, var(--tint, #000) 55%, rgba(0,0,0,.4)), 0 3px 8px rgba(0,0,0,.1); }
+  .s-home .hero .state { animation: state-in .9s var(--ease) .25s backwards; }
+  @keyframes state-in { from { opacity: 0; translate: 0 10px; filter: blur(5px); } }
+  .s-home .hero.empty { background: none; }
+  .s-home .hero .about { display: grid; gap: 4px; text-align: left; }
+  .s-home .hero .state { font: italic 400 31px/32px var(--serif); letter-spacing: -0.2px; }
+  .s-home .hero .about .t-label { font-size: 11px; letter-spacing: 1.8px; }
+  .s-home .hero .stages, .s-home .hero .btn { grid-column: 1 / -1; }
+  .s-home .hero .btn { justify-content: center; text-align: center; }
+  /* Nothing started yet: no cover, so the words take the whole card */
+  .s-home .hero.empty { grid-template-columns: 1fr; text-align: center; padding: 60px 16px 4px; }
+  .s-home .hero.empty .about { text-align: center; gap: 8px; }
+  .s-home .hero.empty .cover { display: none; }
+
+  /* The lists underneath */
+  .s-home .head { margin: 0 4px 10px; }
+  .s-home .head { text-align: left; }
+  .s-home .list { border-top: 1px solid var(--rule); }
+  .s-home .item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 15px 4px; text-align: left; border-bottom: 1px solid var(--rule); }
+  .s-home .item > div { flex: 1; }
+  .s-home .item b { font: 600 15px/20px var(--sans); }
+  .s-home .item p { font: 400 13px/18px var(--sans); color: var(--muted); margin-top: 1px; }
+  .s-home .item .got { color: var(--green); }
+  .s-home .item .price { font: 600 15px/20px var(--sans); }
+  .s-home .item:active:not(.still) { background: var(--wash); }
+  .s-home .item .thumb { flex: none; width: 38px; }
+  .s-home .past { flex: none; display: flex; }
+  .s-home .past img { width: 34px; aspect-ratio: 0.772; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 1.5px #fff, 0 2px 6px rgba(0,0,0,.16); }
+  .s-home .past img + img { margin-left: -12px; rotate: 5deg; }
+  /* The countdown to next month: one big number */
+  .s-home .soon { gap: 16px; }
+  .s-home .days { flex: none; min-width: 44px; font: italic 400 46px/46px var(--serif); text-align: center; }
+
+  .s-home .sheet .body { display: grid; gap: 12px; }
+  .s-home .line { display: flex; align-items: center; justify-content: space-between; font: 400 15px/20px var(--sans); }
+  .s-home .line.total { padding-top: 12px; border-top: 1px solid var(--rule); }
+  .s-home .line.total b { font-weight: 600; }
+  .s-home .seg2 { display: flex; padding: 3px; border-radius: 999px; background: var(--wash); }
+  .s-home .seg2 button { padding: 7px 12px; border-radius: 999px; font: 500 13px/16px var(--sans); }
+  .s-home .seg2 button.on { background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .s-home [hidden] { display: none !important; }
+</style>
+
+<script>
+  const $ = (q) => screen.querySelector(q), s = app.state;
+  const started = s.photos.length > 0, no = s.issueNo || 1, done = s.done || [];
+  const name = MONTH.title + (no > 1 ? ` · issue ${no}` : "");
+
+  // ── The card: this issue, wherever it has got to ──
+  $("[data-month]").textContent = name;
+  const hero = $("[data-hero]"), main = $("[data-main]");
+  if (!started) {
+    hero.classList.add("empty");
+    $("[data-state]").textContent = no > 1 ? `Your ${app.vars().nth} ${MONTH.name} issue` : `Start ${MONTH.name}`;
+    $("[data-say]").textContent = app.covered() ? `Included in your subscription. Pick ${app.need()} photos and a cover to begin.` : `Pick ${app.need()} photos and a cover, and watch them become a magazine.`;
+    main.textContent = "Pick your photos"; main.dataset.go = "pick";
+  } else {
+    Parts.cover($("[data-cover]"));
+    // The card takes a wash of the cover's own colour, and the cover tilts in the hand.
+    const cp = app.coverPhoto();
+    if (cp) Parts.palette(cp.src).then((p) => hero.style.setProperty("--tint", p.main[0]));
+    Parts.tilt($("[data-coverbtn]"));
+    if (s.sent) {
+      $("[data-state]").textContent = "At the printer";
+      // Two weeks from today is when it usually lands.
+      const by = new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric" }).format(new Date(Date.now() + 14 * 86400000));
+      $("[data-say]").textContent = `Usually with you by ${by}.`;
+      const rail = $("[data-rail]"); rail.hidden = false;
+      [...rail.children].forEach((li, i) => { li.classList.toggle("on", i <= 1); li.classList.toggle("now", i === 1); });
+      main.textContent = "See your issue"; main.classList.add("line"); main.dataset.go = "edit";
+    } else if (s.paid) {
+      $("[data-state]").textContent = "Ready to finish";
+      $("[data-say]").textContent = `${app.covered() ? "In your subscription" : "Paid"}, and not printed yet. Send it by ${MONTH.closesShort}.`;
+      main.textContent = "Look through and send"; main.dataset.go = "edit";
+    } else {
+      $("[data-state]").textContent = "Made, not ordered";
+      $("[data-say]").textContent = "Your magazine is ready to look at. Nothing is ordered yet.";
+      main.textContent = "See it"; main.dataset.go = "paywall"; $("[data-coverbtn]").dataset.go = "paywall";
+    }
+  }
+
+  // ── Earlier issues, for someone who signed in to an existing account ──
+  if (s.member) {
+    $("[data-shelf]").hidden = false;
+    $("[data-past]").innerHTML = SAMPLE_STACK.slice(0, 2).map((it) => `<img src="${it.cover}" alt="">`).join("");
+    $("[data-past-count]").textContent = "2 past issues"; $("[data-past-names]").textContent = "September and October";
+  }
+
+  // ── Issues from this month already sent ──
+  if (done.length) {
+    $("[data-done]").hidden = false;
+    const list = $("[data-done-list]");
+    for (const d of done) {
+      const row = document.createElement("div"); row.className = "item still";
+      row.innerHTML = `<div class="thumb"></div><div><b>${MONTH.title}${done.length > 1 || no > 1 ? ` · issue ${d.no}` : ""}</b><p>${d.status} · ${d.copies === 1 ? "1 copy" : d.copies + " copies"}</p></div>`;
+      Parts.cover(row.querySelector(".thumb"), d.issue);
+      list.appendChild(row);
+    }
+  }
+
+  // ── More of this month, and next ──
+  const second = s.subscribed ? PRICES.second : PRICES.single;
+  if (s.sent) {
+    $("[data-more]").hidden = false; $("[data-next]").hidden = false;
+    $("[data-second-price]").textContent = app.money(second);
+    // How long until next month's issue opens.
+    const days = Math.ceil((new Date(MONTH.opensNext) - Date.now()) / 86400000);
+    // The number counts down to where it stands, as the screen opens.
+    const dayEl = $("[data-days]");
+    if (days > 0 && !app.still && !screen.classList.contains("resumed")) {
+      dayEl.classList.add("roll"); Parts.roll(dayEl, String(days + 3));
+      app.later(700, () => Parts.roll(dayEl, String(days)));
+    } else dayEl.textContent = days > 0 ? days : "✓";
+    $("[data-days-line]").textContent = days > 1 ? `days until ${MONTH.next} opens` : days === 1 ? `day until ${MONTH.next} opens` : `${MONTH.next} is open`;
+    $("[data-next-say]").textContent = s.subscribed ? "Included in your subscription." : "We’ll remind you when it does.";
+    $("[data-subscribe]").hidden = Boolean(s.subscribed);
+    $("[data-another-price]").textContent = s.subscribed
+      ? `${app.money(second)}, a one-off. Your subscription covers one issue a month; further ones are at the subscriber price.`
+      : `${app.money(second)}, a one-off, like your first. Subscribers pay ${app.money(PRICES.second)} for further issues.`;
+    const got = $("[data-copies-got]"), extra = s.moreCopies || 0;
+    got.hidden = !extra; got.textContent = extra === 1 ? "1 more copy ordered, printing now." : `${extra} more copies ordered, printing now.`;
+  }
+  $("[data-subscribe]").addEventListener("click", () => { s.subscribed = true; s.plan = "sub"; app.save(); Haptics.success(); app.toast(`Subscribed. ${MONTH.next} is included.`); app.go("home", "fade"); });
+
+  // ── Another copy ──
+  let n = 1;
+  const showCopy = () => { $("[data-n]").textContent = n; Parts.roll($("[data-copy-total]"), app.money(n * PRICES.copy)); };
+  showCopy();
+  $("#copy").addEventListener("click", (e) => {
+    if (e.target.closest("[data-more]")) { n = Math.min(5, n + 1); Haptics.tick(); showCopy(); }
+    if (e.target.closest("[data-less]")) { n = Math.max(1, n - 1); Haptics.tick(); showCopy(); }
+    const to = e.target.closest("[data-to]");
+    if (to) { $("#copy").querySelectorAll("[data-to]").forEach((b) => b.classList.toggle("on", b === to)); $("[data-address]").hidden = to.dataset.to !== "other"; }
+  });
+  $("[data-copy-pay]").addEventListener("click", () => {
+    s.moreCopies = (s.moreCopies || 0) + n; app.save(); Haptics.success(); app.closeSheet();
+    app.toast(n === 1 ? "Ordered. Your copy is printing." : `Ordered. ${n} copies are printing.`);
+    app.later(500, () => app.go("home", "fade"));
+  });
+
+  // ── Another issue ──
+  $("[data-start-another]").addEventListener("click", () => { app.closeSheet(); app.startAnother(); });
+
+  Parts.tabs(screen, "home");
+</script>

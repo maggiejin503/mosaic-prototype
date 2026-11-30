@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<!-- Added to an iPhone's home screen, this opens full screen like an app. -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mosaic proto">
+<title>Mosaic prototype</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<!-- The workbench: screens on the left, the phone, options on the right.
+     On a real phone only the phone part shows, full screen. -->
+<div class="bench">
+  <aside class="left" data-bench="steps"></aside>
+
+  <div class="stage">
+    <div class="phone">
+      <div class="status"><span>9:41</span>
+        <svg viewBox="0 0 70 12"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="4.5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="9" y="3" width="3" height="9" rx=".8"/><rect x="13.5" y="0" width="3" height="12" rx=".8"/><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M24 4.2a9 9 0 0 1 13 0"/><path d="M26.4 6.9a5.6 5.6 0 0 1 8.2 0"/></g><circle cx="30.5" cy="10" r="1.5"/><rect x="45" y=".6" width="21" height="10.8" rx="3.2" fill="none" stroke="currentColor" stroke-opacity=".45"/><rect x="46.6" y="2.2" width="17.8" height="7.6" rx="1.9"/><rect x="67.2" y="4" width="1.6" height="4" rx=".8" opacity=".5"/></svg>
+      </div>
+      <div class="island"></div>
+      <div class="screens"></div>
+      <div class="scrim"></div>
+      <div class="toast"></div>
+      <div class="home-bar"></div>
+    </div>
+    <!-- Says whether the pretend customer has paid, since that decides what is hidden. Click to switch. -->
+    <button class="paid-chip" data-act="paid"></button>
+    <!-- On the Mac, names each touch feedback as it fires (see js/haptics.js). -->
+    <div class="felt"></div>
+  </div>
+
+  <aside class="right" data-bench="options"></aside>
+</div>
+
+<!-- On a real phone: a small button that opens the same lists. Add ?clean to the address to hide it. -->
+<button class="gear" aria-label="Prototype options">⋯</button>
+<div class="device-options">
+  <button class="tool" onclick="this.parentNode.classList.remove('on')">Close</button>
+  <div data-bench="steps"></div>
+  <div data-bench="options"></div>
+</div>
+
+<script src="js/flows.js"></script>
+<script src="js/sample.js"></script>
+<script src="js/magazine.js"></script>
+<script src="js/haptics.js"></script>
+<script src="js/parts.js"></script>
+<script src="js/quality.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

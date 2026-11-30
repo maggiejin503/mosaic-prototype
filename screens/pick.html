@@ -1,0 +1,175 @@
+<!-- Picking photos. Each photo they pick drops onto a pile as a print, and
+     one large number counts up to the number the magazine holds. Before
+     anything is picked, three empty outlines show where the pile will be. -->
+<section class="screen s-pick" data-enter="fade">
+  <div class="kicker top">{{monthTitle}}</div>
+  <h1 class="h-print" data-title>Pick your photos</h1>
+  <p class="t-body muted say" data-say></p>
+
+  <div class="pile grow" data-pile><i class="ghost g1"></i><i class="ghost g2"></i><i class="ghost g3"></i></div>
+
+  <div class="tally" data-when="short full"><span><i class="roll" data-count></i> of</span><b>{{need}}</b></div>
+  <button class="see" data-see data-when="short full">Tap the pile to see them all</button>
+
+  <div class="foot">
+    <!-- One button, and it follows the count: add, add the rest, or go on.
+         There is no going on with fewer photos than the magazine holds. -->
+    <button class="btn" data-add data-when="empty">Add photos</button>
+    <button class="btn" data-add data-when="short" data-rest></button>
+    <button class="btn" data-make data-when="full">Next: choose the cover</button>
+    <div class="links">
+      <button class="link" data-sample data-when="empty">Use sample photos (prototype only)</button>
+      <button class="link" data-clear data-when="short full">Clear</button>
+    </div>
+    <p class="t-caption muted private" data-when="empty">Your photos are uploaded to your private account, so the magazine can be made and printed.</p>
+  </div>
+
+  <!-- Sheet: every photo they've picked, to take any of them out -->
+  <div class="sheet full" id="all">
+    <div class="head"><b data-all-count></b><button class="link" data-close>Done</button></div>
+    <div class="body"><div class="all" data-all></div><button class="btn" data-add data-all-add hidden></button></div>
+  </div>
+
+  <div class="adding" hidden><div class="kicker" data-adding>Adding photos…</div></div>
+
+</section>
+
+<style>
+  .s-pick { align-items: center; text-align: center; }
+  .s-pick .top { margin-top: 24px; }
+  .s-pick h1 { margin-top: 14px; font-size: 38px; line-height: 40px; }
+  .s-pick .say { margin-top: 8px; min-height: 44px; }
+  .s-pick .pile { align-self: stretch; }
+  /* Where the pile will be: three empty outlines, fanned */
+  .s-pick .ghost { position: absolute; left: 50%; top: 50%; width: 34%; aspect-ratio: 1 / 1.28; border: 1.5px dashed rgba(18,18,18,.2); border-radius: 6px; transition: opacity .4s; }
+  .s-pick .g1 { transform: translate(-82%, -52%) rotate(-11deg); } .s-pick .g2 { transform: translate(-18%, -46%) rotate(9deg); } .s-pick .g3 { transform: translate(-50%, -56%) rotate(-2deg); background: #fff; }
+  .s-pick .pile.has .ghost { opacity: 0; }
+  /* The empty outlines hover, each on its own beat, waiting for photos */
+  .s-pick .ghost { animation: ghost-hover 3.6s ease-in-out infinite alternate; }
+  .s-pick .g2 { animation-delay: -1.2s; } .s-pick .g3 { animation-delay: -2.4s; }
+  @keyframes ghost-hover { from { translate: 0 4px; rotate: -1.2deg; } to { translate: 0 -6px; rotate: 1.2deg; } }
+  /* Under a finger (or the mouse) the pile fans out, so more of it shows */
+  .s-pick .print { transition: transform .5s var(--spring); }
+  /* A tap just presses the pile a little, so nothing competes with the grid opening */
+  .s-pick .pile { transition: scale .18s ease-out; }
+  .s-pick .pile:active { scale: .975; }
+  @media (hover: hover) { .s-pick .pile:hover .print { transform: translate(calc(-50% + var(--x) * 3.5), calc(-50% + var(--y) * 4)) rotate(calc(var(--r) * 1.3)); } }
+  /* The last photo in: the pile squares up with a small jump, and the number lands */
+  .s-pick .pile.cheer { animation: pile-cheer .8s var(--spring); }
+  @keyframes pile-cheer { 35% { scale: 1.07; rotate: -1.5deg; } 70% { scale: .99; rotate: .6deg; } }
+  .s-pick .tally.cheer b { animation: tally-cheer .7s var(--spring); }
+  @keyframes tally-cheer { 40% { scale: 1.25; } }
+  .s-pick [data-make] { animation: make-in .6s var(--spring) backwards; }
+  @keyframes make-in { from { opacity: 0; translate: 0 14px; } }
+  /* The grid: tiles arrive one after another; one taken out shrinks away */
+  /* The grid's sheet comes up a little quicker than other sheets, and the grid is simply there on it */
+  .s-pick #all { transition-duration: .32s; }
+  .s-pick .all div { transition: scale .2s ease-in, opacity .2s; }
+  .s-pick .all div.out { scale: 0; opacity: 0; }
+  /* The count: one big number */
+  /* How many are in (small), of how many the magazine holds (large) */
+  .s-pick .tally { display: flex; align-items: baseline; gap: 8px; margin-top: 26px; }
+  /* A hint, not a link: the pile is the thing to tap (tapping the words works too) */
+  .s-pick .see { margin-bottom: 10px; padding: 8px; font: 400 13px/18px var(--sans); color: var(--muted); }
+  .s-pick .pile { cursor: pointer; }
+  .s-pick #all .head { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--gutter) 10px; font: 600 15px/20px var(--sans); }
+  .s-pick #all .head .link { text-decoration: none; color: var(--ink); font-size: 15px; font-weight: 600; }
+  .s-pick .all { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding-bottom: 16px; }
+  .s-pick #all .body { display: grid; align-content: start; }
+  /* "Add N more" stays in view at the foot of the grid however long it is */
+  .s-pick #all [data-all-add] { position: sticky; bottom: 4px; box-shadow: 0 0 0 12px #fff; }
+  .s-pick .all div { position: relative; aspect-ratio: 1; border-radius: 6px; overflow: hidden; }
+  .s-pick .all img { width: 100%; height: 100%; object-fit: cover; }
+  .s-pick .all button { position: absolute; right: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: rgba(18,18,18,.7); color: #fff; font: 400 15px/22px var(--sans); }
+  .s-pick .tally b { font: italic 400 46px/48px var(--serif); }
+  .s-pick .tally span { font: 400 15px/22px var(--sans); color: var(--muted); }
+  .s-pick .tally i { font-style: normal; }
+  .s-pick .foot { align-self: stretch; display: grid; gap: 6px; justify-items: center; }
+  .s-pick .links { display: flex; gap: 18px; justify-content: center; min-height: 34px; }
+  .s-pick .private { margin: 0 16px; }
+  .s-pick .adding { position: absolute; inset: 0; z-index: 50; background: rgba(255,255,255,.9); display: grid; place-items: center; }
+  .s-pick .adding .kicker { color: var(--ink); }
+  .s-pick [hidden] { display: none !important; }
+</style>
+
+<script>
+  const $ = (q) => screen.querySelector(q);
+  const adding = $(".adding"), need = app.need(), pile = $("[data-pile]");
+
+  function draw() {
+    const photos = app.inside(), have = photos.length;
+    // Where they are: nothing yet, some but not all, or all of them.
+    const where = have === 0 ? "empty" : have < need ? "short" : "full", rest = need - have;
+    screen.querySelectorAll("[data-when]").forEach((e) => { e.hidden = !e.dataset.when.split(" ").includes(where); });
+    const more = rest === 1 ? "Add 1 more" : `Add ${rest} more`;
+    $("[data-rest]").textContent = more;
+    $("[data-all-add]").textContent = more; $("[data-all-add]").hidden = where !== "short";
+    pile.classList.toggle("has", have > 0);
+    if (have) Parts.pile(pile, photos); else pile.querySelectorAll(".print").forEach((p) => p.remove());
+    $("[data-title]").textContent = have >= need ? "All in" : have ? `${need - have} to go` : "Pick your photos";
+    $("[data-say]").innerHTML = have >= need ? "Every place inside the magazine is filled."
+      : have ? `The magazine holds ${need}.<br>Add the rest to go on.` : `${need} from your camera roll.<br>The cover comes next, on its own.`;
+    if (have) Parts.roll($("[data-count]"), String(Math.min(have, need)));
+    // The grid, made ready ahead of the tap: straight away from what there is, and again once the small copies are made.
+    if (!$("#all").classList.contains("on")) all();
+    Parts.makeThumbs(app.inside()).then((made) => { if (made && !$("#all").classList.contains("on")) all(); });
+    // Just filled: once the last prints have landed, the pile and the number cheer.
+    if (where === "full" && was && was !== "full" && !app.still) app.later(650, () => {
+      for (const el of [pile, $(".tally")]) { el.classList.remove("cheer"); void el.offsetWidth; el.classList.add("cheer"); }
+      Haptics.success();
+    });
+    was = where;
+  }
+  let was = null;
+
+  screen.addEventListener("click", async (e) => {
+    if (e.target.closest("[data-add]")) {
+      const more = app.inside().length > 0;
+      // Prototype only: when the sample photos are in use, "add more" tops up from the samples left over, so this can be tried without a camera roll.
+      if (more && app.state.source === "sample") {
+        const used = new Set(app.state.photos.map((p) => p.id)), spare = samplePhotos().filter((p) => !used.has(p.id));
+        app.state.photos.push(...structuredClone(spare.slice(0, need - app.inside().length)));
+        app.arrange(); Haptics.thud(); draw(); if ($("#all").classList.contains("on")) all();
+        return;
+      }
+      const got = await app.pickPhotos({ max: need - app.inside().length, replace: !more,
+        each: (done, total) => { adding.hidden = false; $("[data-adding]").textContent = `Adding photos… ${done} of ${total}`; } });
+      adding.hidden = true;
+      if (got.length) Haptics.thud();
+      if (got.length && more) app.arrange();
+      draw(); if ($("#all").classList.contains("on")) all();
+    }
+    if (e.target.closest("[data-sample]")) { app.useSample({ cover: false }); draw(); Haptics.thud(); }
+    if (e.target.closest("[data-clear]")) { app.state.photos = []; app.state.layout = {}; app.state.source = "none"; app.save(); draw(); }
+  });
+  draw();
+
+  // Every photo, in a grid: the pile or "See them all" opens it; × takes one out.
+  // The grid is built ahead of time (whenever the photos change) from small copies of the photos,
+  // so opening it only has to slide the sheet up: nothing is made or unpacked at the moment of the tap.
+  function all() {
+    $("[data-all-count]").textContent = `${app.inside().length} of ${need}`;
+    const grid = $("[data-all]");
+    grid.innerHTML = app.inside().map((p) => `<div><img src="${Parts.thumb(p)}" alt=""><button data-out="${p.id}" aria-label="Take out">×</button></div>`).join("");
+    grid.querySelectorAll("img").forEach((img) => img.decode?.().catch(() => {}));       // unpacked now, not when the sheet opens
+  }
+  const openAll = () => {
+    if (!app.inside().length) return;
+    if ($("[data-all]").children.length !== app.inside().length) all();
+    app.sheet("#all");
+  };
+  pile.addEventListener("click", openAll); $("[data-see]").addEventListener("click", openAll);
+  $("[data-all]").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-out]"); if (!b) return;
+    app.state.photos = app.state.photos.filter((p) => p.id !== b.dataset.out);
+    pile.querySelector(`.print[data-id="${b.dataset.out}"]`)?.remove();
+    app.arrange(); Haptics.tick(); draw();
+    // The tile shrinks away, then the rest close up.
+    b.parentElement.classList.add("out");
+    const settle = () => { all(); if (!app.inside().length) app.closeSheet(); };
+    if (app.still) settle(); else app.later(200, settle);
+  });
+
+  // All in: on to choosing the cover.
+  $("[data-make]").addEventListener("click", () => app.go("next", "fade"));
+</script>

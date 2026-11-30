@@ -1,0 +1,161 @@
+<!-- Sent to print. Where the paid screen is one cover being unwrapped, this
+     one is the whole magazine on the press: every page they made, laid out
+     on a printer's sheet with crop marks and a colour bar.
+
+     What moves, in order:
+       1. the crop marks draw in and the sheet of paper feeds in from above
+       2. four passes of the print head, one per ink (cyan, magenta, yellow,
+          black); the pages build up colour with each pass, the way a real
+          press lays them down, and the colour bar fills in alongside
+       3. a gloss runs across the finished sheet (and again now and then)
+       4. the words rise, and the line to "Printing" starts to flow
+     A page can be tapped to lift it out for a closer look. -->
+<section class="screen s-sent" data-enter="fade">
+  <div class="t-label muted top" data-status></div>
+
+  <div class="grow"></div>
+  <div class="sheet-wrap">
+    <i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i>
+    <div class="bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="paper">
+      <div class="press" data-press></div>
+      <!-- What each pass has still to cover. Top to bottom: no ink yet,
+           cyan only, cyan and magenta, no black yet. Each is wiped away
+           from the top as its pass goes down the sheet. -->
+      <div class="plates"><i class="plate p3"></i><i class="plate p2"></i><i class="plate p1"></i><i class="plate p0"></i><i class="gloss"></i></div>
+      <i class="head h0"></i><i class="head h1"></i><i class="head h2"></i><i class="head h3"></i>
+    </div>
+  </div>
+
+  <h1 class="t-voice late">Off to the press</h1>
+  <p class="t-body muted say late">Every page, just as you approved it.<br>Tap one to look closer.</p>
+
+  <!-- Where it goes from here -->
+  <ol class="rail late">
+    <li class="on">Sent</li><li class="next">Printing</li><li>Shipped</li><li>At your door</li>
+  </ol>
+  <p class="t-caption muted note late" data-show="plan=sub">It usually arrives within two weeks. {{next}} opens on {{renews}}.</p>
+  <p class="t-caption muted note late" data-show="plan=single">It usually arrives within two weeks. You’ll see where it is in the Stack.</p>
+
+  <div class="grow"></div>
+  <div class="foot late"><button class="btn" data-go="home">Done</button></div>
+</section>
+
+<style>
+  /* Timing, in one place: when the first pass starts, how long a pass
+     takes, and the gap from one pass's start to the next. */
+  .s-sent { --start: 750ms; --pass: 520ms; --step: 610ms; --done: calc(var(--start) + 4 * var(--step)); }
+  .s-sent { align-items: center; text-align: center; }
+  .s-sent .top { margin-top: 22px; min-height: 15px; }
+
+  .s-sent .sheet-wrap { position: relative; margin-top: 20px; width: calc(100% - 72px); padding-top: 16px; }
+
+  /* 1 ── The paper, feeding in */
+  .s-sent .paper { position: relative; padding: 6px; background: #fff; box-shadow: 0 0 0 .5px rgba(18,18,18,.1), 0 12px 30px rgba(0,0,0,.1); animation: feed .5s var(--ease) .15s backwards; }
+  @keyframes feed { from { transform: translateY(-46px); opacity: 0; } }
+  .s-sent .press { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+  .s-sent .press > * { box-shadow: 0 0 0 .5px rgba(18,18,18,.14); cursor: zoom-in; transition: transform .4s var(--spring), box-shadow .3s; }
+  /* A page lifted out for a closer look */
+  .s-sent .press > .peek { transform: scale(3.3); z-index: 6; cursor: zoom-out; box-shadow: 0 0 0 .3px rgba(18,18,18,.3), 0 6px 14px rgba(0,0,0,.28); }
+  .s-sent .press.peeking > :not(.peek) { opacity: .45; }
+  .s-sent .press > * { transition: transform .4s var(--spring), box-shadow .3s, opacity .3s; }
+
+  /* Crop marks, drawn in from their corners */
+  .s-sent .crop { position: absolute; width: 11px; height: 11px; animation: crop-in .4s var(--spring) backwards; }
+  @keyframes crop-in { from { transform: scale(0) rotate(-45deg); opacity: 0; } }
+  .s-sent .crop::before, .s-sent .crop::after { content: ""; position: absolute; background: var(--ink); }
+  .s-sent .crop::before { width: 11px; height: .75px; top: 50%; }
+  .s-sent .crop::after { width: .75px; height: 11px; left: 50%; }
+  .s-sent .crop.tl { left: -16px; top: 0; } .s-sent .crop.tr { right: -16px; top: 0; animation-delay: 70ms; }
+  .s-sent .crop.bl { left: -16px; bottom: -16px; animation-delay: 140ms; } .s-sent .crop.br { right: -16px; bottom: -16px; animation-delay: 210ms; }
+
+  /* 2 ── The four passes. Each plate is "what this pass hasn't reached yet". */
+  .s-sent .plates { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; }
+  .s-sent .plate { position: absolute; inset: 0; clip-path: inset(100% 0 0 0); animation: wipe var(--pass) linear backwards; animation-delay: calc(var(--start) + var(--k) * var(--step)); }
+  @keyframes wipe { from { clip-path: inset(0); } to { clip-path: inset(100% 0 0 0); } }
+  .s-sent .p0 { --k: 0; background: #fff; }
+  .s-sent .p1 { --k: 1; --look: grayscale(1) sepia(1) hue-rotate(150deg) saturate(4) brightness(1.3) contrast(.75); }      /* cyan alone */
+  .s-sent .p2 { --k: 2; --look: grayscale(1) sepia(1) hue-rotate(205deg) saturate(3.2) brightness(1.15) contrast(.85); }   /* cyan and magenta */
+  .s-sent .p3 { --k: 3; --look: saturate(1.3) contrast(.68) brightness(1.14); }                                              /* all but black */
+  .s-sent .p1, .s-sent .p2, .s-sent .p3 { backdrop-filter: var(--look); -webkit-backdrop-filter: var(--look); }
+  /* The print head: a bar of that pass's ink, going down the sheet */
+  .s-sent .head { position: absolute; z-index: 4; left: -8px; right: -8px; top: 0; height: 3px; border-radius: 2px; opacity: 0; pointer-events: none;
+    animation: head var(--pass) linear; animation-delay: calc(var(--start) + var(--k) * var(--step)); }
+  @keyframes head { 0% { opacity: 1; top: 0; } 100% { opacity: 1; top: 100%; } }
+  .s-sent .h0 { --k: 0; background: #00aeef; } .s-sent .h1 { --k: 1; background: #ec008c; }
+  .s-sent .h2 { --k: 2; background: #f5d800; } .s-sent .h3 { --k: 3; background: #231f20; }
+
+  /* The colour bar: each ink's square arrives with its pass, then the greys */
+  .s-sent .bar { position: absolute; left: 50%; top: -2px; transform: translateX(-50%); display: flex; gap: 2px; }
+  .s-sent .bar i { width: 9px; height: 9px; animation: pop .35s var(--spring) backwards; animation-delay: calc(var(--start) + var(--k) * var(--step)); }
+  @keyframes pop { from { transform: scale(0); } }
+  .s-sent .bar i:nth-child(1) { --k: 0; background: #00aeef; } .s-sent .bar i:nth-child(2) { --k: 1; background: #ec008c; }
+  .s-sent .bar i:nth-child(3) { --k: 2; background: #fff200; } .s-sent .bar i:nth-child(4) { --k: 3; background: #231f20; }
+  .s-sent .bar i:nth-child(5) { --k: 3.25; background: #58595b; } .s-sent .bar i:nth-child(6) { --k: 3.5; background: #939598; }
+  .s-sent .bar i:nth-child(7) { --k: 3.75; background: #c7c8ca; } .s-sent .bar i:nth-child(8) { --k: 4; background: #fff; box-shadow: inset 0 0 0 .5px #c7c8ca; }
+
+  /* 3 ── Gloss across the finished sheet, then again every so often */
+  .s-sent .gloss { position: absolute; top: -20%; bottom: -20%; width: 34%; left: -50%; transform: skewX(-18deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
+    animation: gloss 6.5s ease-in-out infinite; animation-delay: var(--done); }
+  @keyframes gloss { 0% { left: -50%; } 16%, 100% { left: 125%; } }
+
+  /* 4 ── The words, and the line starting to flow */
+  .s-sent h1 { margin-top: 38px; font-size: 34px; line-height: 36px; }
+  .s-sent .say { margin-top: 6px; }
+  .s-sent .late { animation: rise .7s var(--ease) backwards; animation-delay: calc(var(--done) + 80ms); }
+  .s-sent .say.late { animation-delay: calc(var(--done) + 180ms); }
+  .s-sent .rail.late { animation-delay: calc(var(--done) + 300ms); }
+  .s-sent .note.late, .s-sent .foot.late { animation-delay: calc(var(--done) + 420ms); }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+
+  .s-sent .rail { list-style: none; margin: 24px 0 0; padding: 0 16px; display: flex; width: 100%; font: 500 11px/14px var(--sans); color: #a4a4a8; }
+  .s-sent .rail li { flex: 1; padding-top: 14px; position: relative; }
+  .s-sent .rail li::before { content: ""; position: absolute; top: 0; left: 50%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--rule); }
+  .s-sent .rail li::after { content: ""; position: absolute; top: 3.5px; left: -50%; width: 100%; height: 1px; background: var(--rule); z-index: -1; }
+  .s-sent .rail li:first-child::after { display: none; }
+  .s-sent .rail li.on { color: var(--ink); }
+  /* "Sent" has a slow pulse; the line towards "Printing" flows */
+  .s-sent .rail li.on::before { background: var(--ink); animation: pulse 2.2s ease-out infinite; animation-delay: calc(var(--done) + 600ms); }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(18,18,18,.35); } 70%, 100% { box-shadow: 0 0 0 9px rgba(18,18,18,0); } }
+  .s-sent .rail li.next::after { height: 1.5px; background: linear-gradient(90deg, var(--ink) 0 30%, var(--rule) 60% 100%); background-size: 300% 100%; background-position: 100% 0; animation: flow 2.2s linear infinite; animation-delay: calc(var(--done) + 600ms); }
+  @keyframes flow { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+
+  .s-sent .note { margin: 14px 40px 0; }
+  .s-sent .foot { align-self: stretch; padding-left: 50px; padding-right: 50px; }
+  .s-sent [hidden] { display: none !important; }
+</style>
+
+<script>
+  app.ensureIssue(); app.ensureCover();
+  app.state.paid = true; app.state.sent = true; app.save();
+  const $ = (q) => screen.querySelector(q);
+
+  // Every page of their magazine, small, in reading order: the cover first.
+  const press = $("[data-press]"), issue = app.issue(), leaves = Magazine.leaves();
+  const rows = Math.ceil(leaves.length / 7);
+  leaves.forEach((leaf, i) => {
+    const el = Magazine.drawLeaf(leaf, issue);
+    // Lifted out, a page grows from its own place on the sheet, so it never leaves it.
+    el.style.transformOrigin = `${(i % 7) / 6 * 100}% ${Math.floor(i / 7) / (rows - 1) * 100}%`;
+    press.appendChild(el);
+  });
+
+  // Tap a page to lift it out; tap again (or another) to put it back.
+  press.addEventListener("click", (e) => {
+    const page = e.target.closest(".press > *");
+    const was = press.querySelector(".peek");
+    if (was) was.classList.remove("peek");
+    if (page && page !== was) { page.classList.add("peek"); Haptics.tick(); }
+    press.classList.toggle("peeking", Boolean(press.querySelector(".peek")));
+  });
+
+  // The label at the top names each ink as its pass goes down, then settles.
+  const status = $("[data-status]"), settled = `${MONTH.title} · ${app.vars().copiesWord}`;
+  status.textContent = settled;
+  if (!app.still) {
+    const START = 750, STEP = 610;       // keep in step with --start and --step in the styles above
+    status.textContent = "On the press";
+    ["Cyan", "Magenta", "Yellow", "Black"].forEach((ink, k) => app.later(START + k * STEP, () => { status.textContent = `Printing · ${ink}`; Haptics.tick(); }));
+    app.later(START + 4 * STEP, () => { status.textContent = settled; Haptics.success(); });
+  }
+</script>

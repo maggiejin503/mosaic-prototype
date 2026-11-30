@@ -1,0 +1,598 @@
+<!-- The magazine, revealed, and the price: one screen.
+
+     First the magazine is made in front of them. The cover they just
+     chose glides across from the last screen and stays put; their photos
+     stream into it from every side; its pages thicken along the edge; with
+     the last photo it lands. (The earlier version, photos landing on a
+     page and the book flicking past, is kept behind the "How the magazine
+     is made" option.) Then it settles into what they can look at before
+     paying: their cover, the first three pages, and the rest held back as
+     a mosaic. They swipe between them.
+
+     The headline, "Your magazine is ready", sits at the top, above the
+     cover. Under the cover, the one choice: "Every month" or "Just once". The cover
+     stands alone, with nothing fanned out behind it. What "every month"
+     means is shown in one small line under the switch instead: November
+     (with their own cover beside it), then December, January, February,
+     arriving one after another; on "Just once" the later months fold
+     away. Extra copies pile up behind the cover as they are added. The
+     price rolls to match.
+     Everything fits on one screen; nothing scrolls. -->
+<section class="screen s-paywall" data-enter="fade">
+  <div class="nav"><button class="back" data-go="back" aria-label="Back"></button><div class="t-wordmark" style="font-size:20px">mosaic</div><span style="width:44px"></span></div>
+
+  <!-- The headline, at the top -->
+  <div class="title pad late">
+    <h1 class="h-print" data-headline>Your magazine is ready</h1>
+    <p class="t-caption muted center lede" data-lede>32 pages, made from your photos.</p>
+  </div>
+
+  <!-- What they made: the cover (with the months to come and any extra copies behind it), one page, the rest sealed -->
+  <div class="pages grow" data-pages></div>
+  <div class="under late" data-under><i class="dots" data-dots></i><span class="t-label muted" data-where>Cover</span></div>
+
+  <div class="pad body late">
+    <!-- The one choice -->
+    <div class="switch" data-switch>
+      <i class="thumb"></i>
+      <button data-set="plan=sub" data-on="plan=sub"><b>Every month</b><span>{{sub}} an issue</span></button>
+      <button data-set="plan=single" data-on="plan=single"><b>Just once</b><span>{{single}}</span></button>
+    </div>
+    <!-- What the choice means, shown: this month, then one each month after (or this month alone) -->
+    <div class="rhythm" data-rhythm>
+      <span class="m now"><img class="mini" alt="" data-mini>Nov</span><span class="m later" style="--n:1">Dec</span><span class="m later" style="--n:2">Jan</span><span class="m later" style="--n:3">Feb</span><span class="m later" style="--n:4">and on</span>
+    </div>
+    <p class="t-caption muted center means" data-means></p>
+
+    <div class="row copies" data-opt="copies=paywall|both">
+      <span><b>Copies</b><em>{{copy}} for each extra</em></span>
+      <div class="stepper"><button data-less aria-label="One fewer">−</button><span data-text="copies"></span><button data-more aria-label="One more">+</button></div>
+    </div>
+  </div>
+
+  <div class="paybar late">
+    <p class="vow">Change anything. Nothing prints until you approve it.</p>
+    <button class="btn pay" data-pay><span class="paying"><span class="apple"></span> Pay <b class="roll" data-total></b></span><span class="going">Continue</span></button>
+    <p class="t-caption muted center" data-show="plan=sub" data-renew>Then {{sub}} on the 1st of each month until you cancel.</p>
+    <button class="link" data-card>Pay with card instead</button>
+  </div>
+  <div class="hint">Swipe to see inside</div>
+
+  <!-- The assembly plays on top of everything, then lifts away. -->
+  <div class="assemble" hidden>
+    <div class="a-stage"></div>
+    <div class="a-count t-label muted" data-count></div>
+    <div class="a-pile pile"></div>
+    <button class="link a-skip" data-skip>Skip</button>
+  </div>
+
+  <!-- ── Sheet: an account, offered before paying ──────────
+       As in the app today: signing in keeps their issues on every device,
+       and it can be skipped. Skipped, everything still works and stays on
+       this phone; they can sign in later from You. Asked once. -->
+  <div class="sheet" id="account">
+    <div class="body center">
+      <div class="t-title">Keep your issues everywhere?</div>
+      <p class="t-caption muted" style="margin:8px 20px 20px">Sign in with Apple to keep your issues on all your devices. Or skip: everything still works, and it’s saved to this phone.</p>
+      <button class="btn pay" data-signin> Sign in with Apple</button>
+      <button class="link" data-skip-account style="margin-top:6px">Skip for now</button>
+    </div>
+  </div>
+
+  <!-- ── Sheet: Apple Pay (a stand-in for Apple's own) ───── -->
+  <div class="sheet" id="applepay">
+    <div class="body">
+      <div class="ap-head"><b> Pay</b><button class="link" data-close style="text-decoration:none">Cancel</button></div>
+      <div class="row"><span class="muted">Card</span><span>Visa ···· 4242</span></div>
+      <div class="row"><span class="muted">Ship to</span><span style="text-align:right"><span data-shipname>{{name}}</span><br><span data-shipaddr></span></span></div>
+      <div class="row" data-show="plan=sub"><span class="muted">Mosaic subscription</span><span>{{sub}}.00 / month</span></div>
+      <div class="row" data-show="plan=single"><span class="muted">This issue</span><span>{{single}}.00</span></div>
+      <div class="row" data-another-row hidden><span class="muted">Another {{month}} issue</span><span>{{issuePrice}}.00</span></div>
+      <div class="row" data-extra><span class="muted"><span data-text="extra"></span> extra</span><span data-text="extraCost"></span></div>
+      <div class="row"><b>Pay Mosaic</b><b data-text="total"></b></div>
+      <button class="confirm" data-confirm><i></i><span>Double-click to pay</span></button>
+    </div>
+  </div>
+
+  <!-- ── Sheet: by card ──────────────────────────────────── -->
+  <div class="sheet full" id="card">
+    <div class="body">
+      <div class="ap-head"><button class="link" data-close style="text-decoration:none">Close</button><b>Pay by card</b><span style="width:40px"></span></div>
+      <div class="t-label muted" style="margin:14px 0 8px">Ship to</div>
+      <div class="fields">
+        <input class="field" placeholder="Full name" value="{{name}}">
+        <input class="field" placeholder="Street address">
+        <input class="field" placeholder="Apartment, suite (optional)">
+        <input class="field" placeholder="City">
+        <div class="two"><input class="field" placeholder="State"><input class="field" placeholder="ZIP"></div>
+        <input class="field" placeholder="Phone">
+      </div>
+      <div class="t-label muted" style="margin:20px 0 8px">Pay by card</div>
+      <input class="field" placeholder="Card number    MM / YY    CVC">
+      <button class="btn" data-confirm style="margin-top:18px">Place order · <span data-text="total"></span></button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .s-paywall .nav { padding: 0 6px; flex: none; }
+
+  /* ── What they made: three things to swipe between ── */
+  .s-paywall .pages { width: 100%; min-height: 0; display: flex; align-items: center; gap: 16px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .s-paywall .pages::-webkit-scrollbar { display: none; }
+  .s-paywall .pages > * { flex: none; scroll-snap-align: center; position: relative; transition: opacity .6s ease, margin .6s var(--spring); }
+  /* With the assembly off, the cover simply lands, like post through a letterbox. */
+  .s-paywall .pages > .landing { transform-origin: 50% 100%; animation: land 1.6s var(--ease) .25s both; }
+  @keyframes land { 0% { transform: translateY(-60%) rotate(-6deg) scale(1.06); opacity: 0; } 32% { transform: none; opacity: 1; } 46% { transform: rotate(-3deg); } 60% { transform: rotate(2.4deg); } 74% { transform: rotate(-1.5deg); } 87% { transform: rotate(.8deg); } 100% { transform: none; } }
+  .s-paywall .lock { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; text-align: center; font: 500 13px/18px var(--sans); color: var(--ink); }
+  .s-paywall .lock span { padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .s-paywall .more { display: grid; place-content: center; gap: 6px; text-align: center; background: var(--wash); border-radius: 3px; padding: 20px; }
+  .s-paywall .pages .sealed { gap: 12px; }
+
+  /* The cover stands alone */
+  .s-paywall .hand .cover { position: absolute; inset: 0; z-index: 5; box-shadow: 0 12px 30px rgba(0,0,0,.16); }
+  .s-paywall .hand .cover > .leaf { box-shadow: none; }
+  /* Extra copies: a pile directly behind the cover */
+  .s-paywall .cover .extra { position: absolute; inset: 0; z-index: calc(-1 * var(--n)); transform: translate(calc(var(--n) * -5%), calc(var(--n) * 3.5%)); transition: transform .55s var(--spring), opacity .3s; box-shadow: 0 4px 12px rgba(0,0,0,.14); }
+  .s-paywall .cover .extra.tucked { transform: none; opacity: 0; }
+
+  /* Which of the three is in the middle */
+  .s-paywall .under { flex: none; display: flex; align-items: center; justify-content: center; gap: 12px; height: 26px; }
+  .s-paywall .dots { display: flex; gap: 5px; }
+  .s-paywall .dots b { width: 5px; height: 5px; border-radius: 50%; background: rgba(18,18,18,.18); transition: background .3s, width .35s var(--spring); }
+  .s-paywall .dots b.on { background: var(--ink); width: 14px; border-radius: 3px; }
+  .s-paywall .hint { position: absolute; z-index: 6; left: 50%; top: 30%; transform: translateX(-50%); padding: 8px 14px; border-radius: 999px; background: rgba(18,18,18,.78); color: #fff; font: 500 12px/16px var(--sans); white-space: nowrap; opacity: 0; transition: opacity .4s; pointer-events: none; }
+  .s-paywall .hint.on { opacity: 1; }
+
+  /* ── The magazine being made: photos gather into the cover ── */
+  .s-paywall .g-layer { position: absolute; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; transition: opacity .45s ease; }
+  .s-paywall .g-layer.lift { opacity: 0; }
+  /* One of their photos, on its way in */
+  .s-paywall .g-print { position: absolute; left: 0; top: 0; width: 84px; aspect-ratio: 1 / 1.28; border: 2px solid #fff; border-radius: 5px; background: #eee center / cover; box-shadow: 0 8px 20px rgba(0,0,0,.2); will-change: transform, opacity; }
+  .s-paywall .g-count { position: absolute; left: 0; right: 0; text-align: center; }
+  .s-paywall .g-skip { position: absolute; left: 50%; bottom: calc(var(--safe-bottom) + 10px); transform: translateX(-50%); text-decoration: none; pointer-events: auto; }
+  /* The pages building up: their edges show along the side of the cover and thicken as photos arrive */
+  .s-paywall .hand::after { content: ""; position: absolute; z-index: 4; left: 100%; top: 1.2%; bottom: 1.2%; width: calc(var(--pages, 0) * 1px); border-radius: 0 2px 2px 0;
+    background: repeating-linear-gradient(90deg, #fbfbfb 0 1px, #c8c8ce 1px 1.6px); box-shadow: 4px 8px 14px rgba(0,0,0,.12); transition: width .25s ease-out; }
+  /* Each photo that arrives nudges the cover; the last one lands it */
+  .s-paywall .hand.taking .cover { animation: g-take .22s ease-out; }
+  @keyframes g-take { 50% { scale: 1.018; } }
+  .s-paywall .hand.bound { animation: g-bound .7s var(--spring); }
+  @keyframes g-bound { 30% { scale: .94; rotate: -1.5deg; } 65% { scale: 1.03; rotate: .6deg; } }
+
+  /* While it is being made, the words and the buttons wait. */
+  .s-paywall .late { transition: opacity .7s ease, transform .7s var(--ease); }
+  .s-paywall.making .late { opacity: 0; transform: translateY(8px); }
+  .s-paywall.making .pages { overflow: hidden; }
+  .s-paywall.making .pages > :not(:first-child) { opacity: 0; }
+
+  .s-paywall .body { flex: none; display: grid; gap: 10px; padding-top: 6px; padding-bottom: 4px; }
+  .s-paywall .title { flex: none; padding-top: 10px; }
+  .s-paywall h1 { font-size: 29px; line-height: 32px; }
+  .s-paywall .lede { margin-top: 3px; }
+  /* The switch: two halves, a white thumb sliding under the chosen one */
+  .s-paywall .switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 18px; background: var(--wash); }
+  .s-paywall .switch .thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 14px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.14); transition: transform .45s var(--spring); }
+  .s-paywall .switch.right .thumb { transform: translateX(100%); }
+  .s-paywall .switch button { position: relative; display: grid; gap: 1px; padding: 8px 6px; text-align: center; color: var(--muted); transition: color .3s; }
+  .s-paywall .switch button.on { color: var(--ink); }
+  .s-paywall .switch b { font: 600 15px/20px var(--sans); }
+  .s-paywall .switch span { font: 400 13px/17px var(--sans); }
+  .s-paywall .means { min-height: 18px; margin-top: -4px; }
+  /* The line of months: this one in ink with their cover beside it, the ones to come in grey */
+  .s-paywall .rhythm { display: flex; align-items: center; justify-content: center; height: 24px; font: 500 11px/14px var(--sans); letter-spacing: 1.4px; text-transform: uppercase; color: #a4a4a8; white-space: nowrap; }
+  .s-paywall .rhythm .m { display: inline-flex; align-items: center; }
+  .s-paywall .rhythm .now { color: var(--ink); }
+  .s-paywall .rhythm .mini { width: 17px; height: 22px; margin-right: 7px; object-fit: cover; border-radius: 1.5px; box-shadow: 0 0 0 .5px rgba(18,18,18,.15), 0 2px 5px rgba(0,0,0,.18); }
+  /* Each later month is joined on by a short line, and arrives after the one before it */
+  .s-paywall .rhythm .later { max-width: 90px; overflow: hidden; transition: max-width .5s var(--ease), opacity .4s ease, translate .5s var(--spring); transition-delay: calc(var(--n) * 70ms); }
+  .s-paywall .rhythm .later::before { content: ""; flex: none; width: 14px; height: 1px; margin: 0 8px; background: currentColor; opacity: .6; }
+  /* Just once: the months to come fold away, and this one stands by itself */
+  .s-paywall .rhythm.once .later { max-width: 0; opacity: 0; translate: -8px 0; transition-delay: 0s; }
+  .s-paywall .body .row { display: flex; align-items: center; justify-content: space-between; padding: 8px 2px 0; border: 0; border-top: 1px solid var(--rule); }
+  .s-paywall .body .row b { font: 600 15px/20px var(--sans); }
+  .s-paywall .body .row em { font: 400 13px/18px var(--sans); color: var(--muted); font-style: normal; margin-left: 8px; }
+  .stepper { display: flex; align-items: center; gap: 12px; font: 600 16px/1 var(--sans); }
+  .stepper button { width: 30px; height: 30px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1px var(--rule); font-size: 18px; line-height: 1; }
+
+  .s-paywall .paybar { flex: none; padding: 8px var(--gutter) 4px; display: grid; gap: 6px; justify-items: center; }
+  .s-paywall .vow { font: 500 13px/18px var(--sans); text-align: center; }
+  .s-paywall .btn.pay { gap: 6px; }
+  .s-paywall .btn.pay .paying { display: flex; gap: 6px; align-items: center; }
+  /* Nothing to pay (a subscriber's issue for the month): the button simply goes on */
+  .s-paywall .btn.pay .going, .s-paywall .btn.pay.free .paying { display: none; }
+  .s-paywall .btn.pay.free .going { display: inline; }
+  .s-paywall .btn.pay b { font-weight: 500; }
+  .s-paywall .paybar .link { padding: 2px 8px; }
+  .s-paywall [hidden] { display: none !important; }
+  @media (max-height: 740px) { .s-paywall h1 { font-size: 25px; line-height: 27px; } .s-paywall .body { gap: 7px; } .s-paywall .means, .s-paywall .lede { display: none; } }
+
+  /* ── The assembly ── */
+  .s-paywall .assemble { position: absolute; inset: 0; z-index: 20; background: var(--paper); transition: opacity .45s ease; overflow: hidden; }
+  .s-paywall .assemble.lift { opacity: 0; pointer-events: none; }
+  .s-paywall .a-stage { position: absolute; left: 0; right: 0; top: calc(var(--safe-top) + 64px); height: 330px; display: grid; place-items: center; }
+  .s-paywall .a-page { grid-area: 1 / 1; width: min(59%, 250px); transition: transform .45s var(--ease), opacity .35s ease; }
+  .s-paywall .a-page.wide { width: min(90%, 370px); }
+  .s-paywall .a-page.pre { opacity: 0; transform: translateY(26px) scale(.93); }
+  .s-paywall .a-page.post { opacity: 0; transform: translateX(-75%) rotate(-7deg) scale(.9); }
+  .s-paywall .a-page .mag-photo { background: #e6e6e9; transition: background .3s; }
+  .s-paywall .a-page .mag-photo.in { background: none; }
+  .s-paywall .a-page .mag-photo img { opacity: 0; }
+  .s-paywall .a-page .mag-photo.in img { opacity: 1; }
+  .s-paywall .a-page .mag-text { opacity: 0; transition: opacity .35s ease; }
+  .s-paywall .a-page.worded .mag-text { opacity: 1; }
+  .s-paywall .a-page.quick { transition: none; }
+  .s-paywall .a-page.quick .mag-photo img, .s-paywall .a-page.quick .mag-text { opacity: 1; }
+  /* The riffle: pages hinged on the spine, turning over one after another */
+  .s-paywall .a-book { grid-area: 1 / 1; position: relative; width: min(50%, 215px); aspect-ratio: 800 / 1029; perspective: 1300px; transform: translateX(26%); }
+  .s-paywall .a-leaf { position: absolute; inset: 0; transform-origin: 0 50%; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.35,.05,.3,1); }
+  .s-paywall .a-leaf.turned { transform: rotateY(-172deg); }
+  .s-paywall .a-leaf .face, .s-paywall .a-leaf .back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 0 0 .5px rgba(18,18,18,.12), 0 8px 20px rgba(0,0,0,.1); }
+  .s-paywall .a-leaf .back { transform: rotateY(180deg); background: linear-gradient(90deg, #fff 70%, #ececef); }
+  .s-paywall .a-count { position: absolute; left: 0; right: 0; top: calc(var(--safe-top) + 410px); text-align: center; }
+  .s-paywall .a-pile { position: absolute; left: 0; right: 0; top: calc(var(--safe-top) + 450px); height: 250px; }
+  .s-paywall .a-pile .print { width: 24%; transition: opacity .2s, transform .5s var(--ease); }
+  .s-paywall .a-pile .print.gone { opacity: 0; }
+  .s-paywall .a-pile.rush .print { transform: translate(-50%, -330px) scale(.3) rotate(0deg); opacity: 0; }
+  .s-paywall .flyer { position: absolute; z-index: 30; background-size: cover; background-position: center; border: 2px solid #fff; border-radius: 6px; box-shadow: 0 10px 24px rgba(0,0,0,.22); will-change: left, top, width, height, transform; }
+  .s-paywall .a-skip { position: absolute; z-index: 31; left: 50%; bottom: calc(var(--safe-bottom) + 10px); transform: translateX(-50%); text-decoration: none; }
+
+  .s-paywall .ap-head { display: flex; justify-content: space-between; align-items: center; font-size: 19px; padding-bottom: 6px; }
+  .s-paywall .sheet .row { font: 400 14px/19px var(--sans); align-items: flex-start; }
+  .s-paywall .confirm { display: grid; justify-items: center; gap: 8px; width: 100%; padding: 18px 0 4px; font: 400 13px/18px var(--sans); color: var(--muted); }
+  .s-paywall .confirm i { width: 44px; height: 44px; border-radius: 50%; box-shadow: inset 0 0 0 2px #2973ed; position: relative; transition: .3s; }
+  .s-paywall .confirm.done i { background: #2973ed; }
+  .s-paywall .confirm.done i::after { content: ""; position: absolute; left: 16px; top: 10px; width: 9px; height: 17px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(40deg); }
+</style>
+
+<script>
+  const $ = (q) => screen.querySelector(q), state = app.state;
+  // With nothing picked yet (the "paywall first" flow) the cover is a sample.
+  const sample = state.photos.length === 0;
+  app.ensureCover();
+  const issue = sample ? app.sampleIssue() : app.issue();
+  const pages = $("[data-pages]"), where = $("[data-where]"), hint = $(".hint");
+  const leaves = Magazine.leaves(), last = leaves[leaves.length - 1].number;
+  // The reveal belongs to the flows where this is the first time they see
+  // their magazine. Where they have already been through every page (or
+  // there are no photos yet) the cover stands alone.
+  const first = !sample && app.flow.indexOf("paywall") < app.flow.indexOf("edit");
+  $(".apple").textContent = "\uf8ff";
+  if (sample) { $("[data-headline]").textContent = "Your camera roll, printed and shipped"; $("[data-lede]").hidden = true; }
+  else if (!first) { $("[data-headline]").textContent = `Print ${app.vars().whose.toLowerCase() === "your" ? "your" : app.vars().whose} ${MONTH.name}`; $("[data-lede]").hidden = true; }
+
+  // ── What they can look at before paying: their cover, the one inside
+  //    page chosen for this month, and the rest sealed.
+  //    (The older version, blurred pages, is still there behind the option.)
+  let coverLeaf;
+  if (!first) coverLeaf = Parts.cover(pages, issue);
+  else if (app.sealed()) coverLeaf = Parts.preview(pages, issue);
+  else {
+    const open = app.peek();
+    for (const leaf of leaves.filter((l) => l.number <= open + 3)) {
+      const el = Magazine.drawLeaf(leaf, issue);
+      el.classList.add("leaf"); el.dataset.label = leaf.number ? `Page ${leaf.number} of ${last}` : leaf.label;
+      if (leaf.number > open) { el.classList.add("locked"); el.insertAdjacentHTML("beforeend", `<div class="lock"><span>Opens once you order</span></div>`); }
+      pages.appendChild(el);
+    }
+    if (open < last) pages.insertAdjacentHTML("beforeend", `<div class="more" data-label="${last} pages in the print"><div class="t-title">Pages ${open + 1} to ${last}</div><div class="t-caption muted">open once you order.<br>You can change any photo or word on them before it prints.</div></div>`);
+    coverLeaf = pages.firstElementChild;
+  }
+  // The cover sits in a "hand": the months to come and extra copies go behind it.
+  const hand = document.createElement("div"); hand.className = "hand"; hand.dataset.label = "Cover";
+  const cover = document.createElement("div"); cover.className = "cover"; cover.dataset.travel = "cover";
+  pages.prepend(hand); cover.appendChild(coverLeaf); hand.appendChild(cover);
+  coverLeaf.style.width = "100%"; coverLeaf.style.height = "";
+  if (pages.children.length < 2) { $("[data-under]").hidden = true; hint.remove(); }
+  $("[data-dots]").innerHTML = [...pages.children].map((_, i) => `<b class="${i ? "" : "on"}"></b>`).join("");
+
+  // Each piece is as tall as the room allows, and the first and last can reach the middle.
+  function size() {
+    const H = Math.min(pages.clientHeight - 52, 312), W = pages.clientWidth; if (H <= 0) return;
+    const kids = [...pages.children], widths = kids.map((el) => {
+      const sealed = el.classList.contains("sealed");
+      // The mosaic of held-back pages: as wide as lets its rows and the two lines under it fit the height.
+      if (sealed) {
+        const grid = el.querySelector(".sealed-grid"), cols = Number(grid.style.getPropertyValue("--cols")) || 7, rows = Math.ceil(grid.children.length / cols), gap = 6;
+        const tileH = (H + 10 - 78 - (rows - 1) * gap) / rows, w = Math.min(cols * tileH * (800 / 1029) + (cols - 1) * gap, W * 0.8);
+        el.style.width = w + "px";
+        return w;
+      }
+      const ratio = el === hand ? 0.772 : sealed ? 0.772 : el.classList.contains("more") ? 800 / 1029 : parseFloat(el.style.aspectRatio) || 0.772;
+      const h = sealed ? H - 10 : H, w = Math.min(h * ratio, W * (ratio > 1 ? 0.92 : 0.8));
+      el.style.width = w + "px"; if (!sealed) el.style.height = w / ratio + "px";
+      return w;
+    });
+    pages.style.paddingLeft = (W - widths[0]) / 2 + "px"; pages.style.paddingRight = (W - widths[widths.length - 1]) / 2 + "px";
+    Magazine.fit(pages);
+  }
+  size(); setTimeout(size, 60);
+
+  // The label and the dots follow whichever piece is in the middle; pieces
+  // turn a little in depth as they go by, like covers on a shelf.
+  const middle = () => [...pages.children].reduce((best, el) => { const r = el.getBoundingClientRect(), p = pages.getBoundingClientRect(); const d = Math.abs(r.left + r.width / 2 - (p.left + p.width / 2)); return d < best.d ? { d, el } : best; }, { d: 1e9 }).el;
+  const tilt = () => {
+    const mid = pages.scrollLeft + pages.clientWidth / 2;
+    for (const el of pages.children) {
+      const d = Math.max(-1.5, Math.min(1.5, (el.offsetLeft + el.offsetWidth / 2 - mid) / pages.clientWidth));
+      el.style.transform = Math.abs(d) < 0.01 ? "" : `perspective(900px) rotateY(${(-d * 34).toFixed(2)}deg) scale(${(1 - Math.abs(d) * 0.1).toFixed(3)})`;
+    }
+  };
+  let lastLabel = "Cover";
+  pages.addEventListener("scroll", () => {
+    if (!app.still) tilt();
+    const el = middle(), now = el.dataset.label;
+    if (now !== lastLabel) { lastLabel = now; Haptics.tick(); }
+    where.textContent = now; hint.classList.remove("on");
+    [...$("[data-dots]").children].forEach((b, i) => b.classList.toggle("on", pages.children[i] === el));
+  });
+  pages.addEventListener("click", (e) => { const el = e.target.closest("[data-pages] > *"); if (el && el !== middle()) el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); });
+
+  // A further issue this month is a one-off: no switch, one price.
+  const another = app.another();
+  if (another) {
+    $("[data-switch]").remove(); $("[data-renew]").remove(); $("[data-rhythm]").remove();
+    if (!first) $("[data-headline]").textContent = `Print your ${app.vars().nth} ${MONTH.name}`;
+  }
+
+  // Already a subscriber (signed in to an existing account): this month's
+  // issue is covered. No switch, nothing to pay unless they add copies.
+  const covered = app.covered();
+  if (covered) { $("[data-switch]")?.remove(); $("[data-renew]")?.remove(); $("[data-rhythm]")?.remove(); screen.querySelectorAll('.sheet [data-show^="plan="]').forEach((el) => el.remove()); }
+
+  // The copies they are buying, piled behind the cover.
+  function copies() {
+    const want = state.copies - 1, have = [...cover.querySelectorAll(".extra:not(.going)")];
+    for (let n = have.length + 1; n <= want; n++) {
+      const el = document.createElement("div"); el.className = "extra tucked"; el.style.setProperty("--n", n);
+      el.appendChild(Object.assign(Magazine.draw(Magazine.pages()[0], issue, { words: false }), { className: "mag-page" }));
+      cover.appendChild(el);
+      setTimeout(() => el.classList.remove("tucked"), 30);
+    }
+    have.slice(want).forEach((el) => { el.classList.add("tucked", "going"); setTimeout(() => el.remove(), 450); });
+  }
+
+  // Everything that follows the choice: the line of months, the words under it, the total.
+  // Adding or removing a copy brings the cover back to the middle, so the pile is seen.
+  const mini = $("[data-mini]"), cp = issue.photos[-1];
+  if (mini && cp) { mini.src = cp.src; mini.style.objectPosition = `${(cp.fx ?? 0.5) * 100}% ${(cp.fy ?? 0.5) * 100}%`; } else mini?.remove();
+  let settled = false, hadCopies = state.copies;
+  app.onRefresh(() => {
+    const monthly = !another && state.plan === "sub";
+    if (settled && state.copies !== hadCopies && pages.scrollLeft > 4) pages.scrollTo({ left: 0, behavior: app.still ? "auto" : "smooth" });
+    hadCopies = state.copies;
+    $("[data-rhythm]")?.classList.toggle("once", !monthly);
+    $("[data-switch]")?.classList.toggle("right", state.plan !== "sub");
+    const free = covered && state.copies < 2;
+    $("[data-pay]").classList.toggle("free", free); $("[data-card]").hidden = free;
+    $("[data-means]").textContent = covered ? (free ? "Included in your subscription. Nothing to pay." : "The issue is included in your subscription. You pay only for the extra copies.") : another ? (state.subscribed ? `A one-off at the subscriber price, ${app.vars().issuePrice}. Your subscription covers one issue a month.` : `A one-off, ${app.vars().issuePrice}, like your first.`)
+      : monthly ? "" : "One issue, one payment. Nothing after.";      // every month: the line of months says it
+    $("[data-means]").hidden = !$("[data-means]").textContent;
+    Parts.roll($("[data-total]"), app.vars().total);
+    const row = $("[data-extra]"); if (row) row.hidden = state.copies < 2;
+    copies();
+    settled = true;
+  });
+
+  // Extra copies: 1 to 5 in all.
+  screen.addEventListener("click", (e) => {
+    if (e.target.closest("[data-more]")) state.copies = Math.min(5, state.copies + 1);
+    else if (e.target.closest("[data-less]")) state.copies = Math.max(1, state.copies - 1);
+    else return;
+    app.save(); app.refresh(); Haptics.tick();
+  });
+
+  // Paying: an account first if there isn't one, then the pay sheet.
+  if (another) { screen.querySelectorAll('.sheet [data-show^="plan="]').forEach((el) => el.remove()); $("[data-another-row]").hidden = false; }
+  let method = "applepay";
+  // The account sheet comes up once; after signing in or skipping, Pay goes straight to payment.
+  const SHIP_NAME = SAMPLE_PERSON.name;
+  $("[data-shipaddr]").innerHTML = `${SAMPLE_PERSON.street}, ${SAMPLE_PERSON.apt}<br>${SAMPLE_PERSON.city}, ${SAMPLE_PERSON.state} ${SAMPLE_PERSON.zip}`;       // pretend: the name on the shipping address in the payment sheet
+  const pay = () => { $("[data-shipname]").textContent = state.name || SHIP_NAME; app.sheet(state.signedIn || state.skippedAccount ? "#" + method : "#account"); };
+  $("[data-skip-account]").addEventListener("click", () => { state.skippedAccount = true; app.save(); app.closeSheet(); app.later(350, () => { $("[data-shipname]").textContent = state.name || SHIP_NAME; app.sheet("#" + method); }); });
+  $("[data-pay]").addEventListener("click", () => {
+    // Covered by the subscription and no extra copies: straight on, nothing to pay.
+    if (covered && state.copies < 2) { Haptics.success(); pages.scrollLeft = 0; state.paid = true; app.save(); return app.go("next", "fade"); }
+    method = "applepay"; pay();
+  });
+  $("[data-card]").addEventListener("click", () => { method = "card"; pay(); });
+  $("[data-signin]").addEventListener("click", () => { state.signedIn = true; if (!state.name) state.name = SAMPLE_PERSON.name; app.save(); app.closeSheet(); app.later(350, () => app.sheet("#" + method)); });
+  screen.querySelectorAll("[data-confirm]").forEach((b) => b.addEventListener("click", () => {
+    Haptics.success();
+    b.classList.add("done"); const label = b.querySelector("span"); if (b.classList.contains("confirm")) label.textContent = "Done";
+    app.later(900, () => { pages.scrollLeft = 0; state.paid = true; if (!state.name) state.name = SHIP_NAME;      // without an account, their name comes from the shipping address
+      if (!another && state.plan === "sub") state.subscribed = true; app.save(); app.closeSheet(); app.go("next", "fade"); });
+  }));
+
+  // ── The assembly ─────────────────────────────────────────────────
+  // What plays, and how fast. Change these to retime it.
+  const FEATURED = app.sealed() ? [app.openPages()[0].name] : ["page 1", "spread 22-23"];   // pages shown being filled, photo by photo
+  const FLIGHT = 540;                            // one photo's flight from pile to page, in ms
+  const BETWEEN = 230;                           // gap between one photo leaving and the next
+  const FLICK = 52;                              // the riffle: the gap between one page turning and the next
+  const DOTS = 1300;                             // the cover resolving from dots
+
+  const mode = app.opt("assembly");
+  const play = first && !app.bare && !app.still && mode !== "off" && (mode === "always" || !state.assembled);
+  if (!play) {
+    if (first && !state.assembled && !app.still && !app.arriving("cover")) { hand.classList.add("landing"); app.later(760, Haptics.thud); }
+    if (first) app.later(2400, () => hint.classList.add("on"));
+    return;
+  }
+
+  // Two versions of the making; the option picks one.
+  // (Not waited for: the screen has to finish setting up straight away, so the cover can glide in from the last screen while this plays.)
+  if (app.opt("making") === "gather") { gather(); return; }
+
+  // ── Version 1: photos gather into the cover ──────────────────────
+  // The cover they just chose glides across from the last screen and stays
+  // where it is. Their photos stream in from every side and go into it,
+  // one after another; its pages thicken along the edge as they arrive;
+  // with the last one it lands, and the price comes up underneath.
+  async function gather() {
+    const EACH = 48;            // the gap between one photo setting off and the next, in ms
+    const TRIP = 780;           // one photo's trip into the cover
+    const EDGE = 9;             // how thick the page edges get, in points
+    let skipped = false, landed = 0;
+    const wait = (ms) => new Promise((r) => app.later(skipped ? 0 : ms, r));
+    screen.classList.add("making");
+    const layer = document.createElement("div"); layer.className = "g-layer";
+    layer.innerHTML = `<div class="g-count t-label muted">Gathering your photos</div><button class="link g-skip">Skip</button>`;
+    screen.appendChild(layer);
+    const label = layer.querySelector(".g-count");
+    layer.querySelector(".g-skip").addEventListener("click", () => { skipped = true; layer.querySelectorAll(".g-print").forEach((p) => p.remove()); });
+    // Where the cover is, in the layer's own measure (the phone may be shown smaller).
+    // Measured now for the label, and again once the cover has arrived and the screen has settled.
+    let cx = 0, cy = 0;
+    const far = Math.max(layer.offsetWidth, layer.offsetHeight) * 0.66;
+    const find = () => {
+      const k = layer.getBoundingClientRect().width / layer.offsetWidth || 1, c = cover.getBoundingClientRect(), v = layer.getBoundingClientRect();
+      cx = (c.left + c.width / 2 - v.left) / k; cy = (c.top + c.height / 2 - v.top) / k;
+      label.style.top = (c.bottom - v.top) / k + 20 + "px";
+    };
+    find(); app.later(120, find);
+    await wait(app.arriving("cover") ? 760 : 380);          // the cover arrives first
+    find();
+
+    const photos = app.inside(), r = Parts.seeded("gather" + photos.length);
+    const place = (x, y, turn, size) => `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) rotate(${turn.toFixed(1)}deg) scale(${size})`;
+    photos.forEach((p, i) => app.later(i * EACH, () => {
+      if (skipped) return;
+      const el = document.createElement("i"); el.className = "g-print"; el.style.backgroundImage = `url("${p.src}")`;
+      // Each sets off from beyond the edge of the screen, at its own angle, and curves in.
+      const a = (i / photos.length) * Math.PI * 2 * 3 + r() * 0.9, turn = (r() - 0.5) * 70;
+      const sx = cx + Math.cos(a) * far, sy = cy + Math.sin(a) * far, bend = (r() - 0.5) * 120;
+      const mx = cx + Math.cos(a) * far * 0.42 - Math.sin(a) * bend, my = cy + Math.sin(a) * far * 0.42 + Math.cos(a) * bend;
+      layer.appendChild(el);
+      el.animate([{ transform: place(sx, sy, turn, 1.05), opacity: 1 },
+                  { transform: place(mx, my, turn * 0.45, 0.9), opacity: 1, offset: 0.55 },
+                  { transform: place(cx, cy, 0, 0.5), opacity: 1, offset: 0.88 },
+                  { transform: place(cx, cy, 0, 0.34), opacity: 0 }],
+                 { duration: TRIP, easing: "cubic-bezier(.4,.1,.3,1)", fill: "forwards" }).onfinish = () => {
+        el.remove(); if (skipped) return;
+        landed += 1;
+        label.textContent = `${landed} of ${photos.length} photos`;
+        hand.style.setProperty("--pages", (landed / photos.length * EDGE).toFixed(1));
+        hand.classList.remove("taking"); void hand.offsetWidth; hand.classList.add("taking");
+        if (landed % 3 === 0) Haptics.tick();
+      };
+    }));
+    await wait(photos.length * EACH + TRIP + 140);
+
+    // The last one in: the magazine lands, and says how long it is.
+    hand.style.setProperty("--pages", EDGE); hand.classList.remove("taking");
+    label.textContent = `${last} pages`;
+    if (!skipped) { hand.classList.add("bound"); Haptics.thud(); }
+    await wait(820);
+    layer.classList.add("lift"); app.later(480, () => layer.remove());
+    hand.style.setProperty("--pages", 0);
+    screen.classList.remove("making");
+    state.assembled = true; app.save();
+    app.later(1800, () => hint.classList.add("on"));
+  }
+
+  // ── Version 2 (the earlier one): photos land on a page, the book flicks, the cover resolves from dots ──
+  const overlay = $(".assemble"), stage = $(".a-stage"), pile = $(".a-pile"), count = $("[data-count]");
+  let skipped = false;
+  const wait = (ms) => new Promise((r) => app.later(skipped ? 0 : ms, r));
+  screen.classList.add("making");
+  overlay.hidden = false;
+  // The cover waits blank; its photo arrives as dots at the end.
+  const coverBox = coverLeaf.querySelector('.mag-photo[data-slot="-1"]'), coverImg = coverBox?.querySelector("img");
+  if (coverImg) coverImg.style.opacity = 0;
+  // Page artwork is fetched ahead, so the flick doesn't stutter.
+  for (const p of Magazine.pages()) { const i = new Image(); i.src = "assets/magazine/" + p.preview; }
+
+  // Where something is, in the overlay's own measure (the phone may be shown smaller).
+  const k = () => overlay.getBoundingClientRect().width / overlay.offsetWidth || 1;
+  const centre = (el) => { const r = el.getBoundingClientRect(), o = overlay.getBoundingClientRect(); return { x: (r.left + r.width / 2 - o.left) / k(), y: (r.top + r.height / 2 - o.top) / k() }; };
+
+  // One photo, from its print in the pile to its box on the page.
+  function fly(photo, box, turn) {
+    const print = pile.querySelector(`.print[data-id="${photo.id}"]`) || pile.querySelector(".print:not(.gone)");
+    const from = print ? { ...centre(print), w: print.offsetWidth, h: print.offsetHeight, r: parseFloat(print.style.getPropertyValue("--r")) || 0 }
+                       : { ...centre(pile), w: 90, h: 115, r: 8 };
+    const to = { ...centre(box), w: box.offsetWidth, h: box.offsetHeight, r: turn };
+    if (print) print.classList.add("gone");
+    const f = document.createElement("div"); f.className = "flyer"; f.style.backgroundImage = `url("${photo.src}")`;
+    const at = (p, extra = "") => ({ left: p.x - p.w / 2 + "px", top: p.y - p.h / 2 + "px", width: p.w + "px", height: p.h + "px", transform: `rotate(${p.r}deg) ${extra}` });
+    const mid = { x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) + Math.abs(from.y - to.y) * 0.35, w: (from.w + to.w) / 2, h: (from.h + to.h) / 2, r: (from.r + to.r) / 2 };
+    Object.assign(f.style, at(from));
+    overlay.appendChild(f);
+    f.animate([{ ...at(from), borderWidth: "2px" }, { ...at(mid, "scale(1.14)"), borderWidth: "2px", offset: 0.5 }, { ...at(to), borderWidth: "0px", borderRadius: "0px" }],
+              { duration: FLIGHT, easing: "cubic-bezier(.3,.7,.2,1)", fill: "forwards" });
+    app.later(FLIGHT, () => { box.classList.add("in"); f.remove(); Haptics.tick(); });   // each photo is felt as it lands
+  }
+
+  async function assemble() {
+    Parts.pile(pile, state.photos, { max: 14 });
+    count.textContent = "Laying out your pages";
+    await wait(600);
+
+    // The featured pages fill up, one photo at a time.
+    for (const name of FEATURED) {
+      if (skipped) break;
+      const page = Magazine.pageNamed(name);
+      const el = Magazine.draw(page, issue);
+      el.classList.add("leaf", "a-page", "pre"); if (page.pageSpan === 2) el.classList.add("wide");
+      stage.appendChild(el);
+      setTimeout(() => Magazine.fit(el), 30);
+      count.textContent = page.pageSpan === 2 ? `Pages ${page.firstPage} and ${page.firstPage + 1}` : `Page ${page.firstPage}`;
+      await wait(60); el.classList.remove("pre");
+      await wait(300);
+      for (const s of page.photoSlots) {
+        const photo = issue.photos[s.id], box = el.querySelector(`.mag-photo[data-slot="${s.id}"]`);
+        if (!photo || skipped) { box.classList.add("in"); continue; }
+        fly(photo, box, -(s.rotation || 0));
+        await wait(BETWEEN);
+      }
+      await wait(FLIGHT - BETWEEN + 80);
+      el.classList.add("worded");
+      await wait(380);
+      el.classList.add("post");
+      await wait(330);
+      el.remove();
+    }
+
+    // The riffle: the whole book thumbed through, the way a magazine is
+    // fanned at a newsstand, while the pile empties into it. Every page is
+    // there with their photos on it, and none stays still long enough to study.
+    if (!skipped) {
+      pile.classList.add("rush");
+      pile.querySelectorAll(".print").forEach((p, i) => { p.style.transitionDelay = i * 35 + "ms"; });
+      const book = document.createElement("div"); book.className = "a-book";
+      const rest = leaves.filter((l) => l.number > 0 && l.number % 2 === 1);       // the right-hand pages, as a reader sees them
+      const turning = rest.map((leaf, i) => {
+        const el = document.createElement("div"); el.className = "a-leaf"; el.style.zIndex = rest.length - i;
+        const face = Magazine.drawLeaf(leaf, issue); face.classList.add("face");
+        el.append(face, Object.assign(document.createElement("i"), { className: "back" }));
+        book.appendChild(el);
+        return { el, leaf };
+      });
+      stage.replaceChildren(book);
+      setTimeout(() => Magazine.fit(book), 30);
+      count.textContent = `${last} pages`;
+      await wait(260);
+      for (const { el, leaf } of turning) {
+        if (skipped) break;
+        el.classList.add("turned"); el.style.zIndex = 100 + leaf.number;
+        count.textContent = `Page ${Math.min(last, leaf.number + 1)} of ${last}`;
+        Haptics.tick();
+        await wait(FLICK);
+      }
+      await wait(360);
+    }
+
+    // The overlay lifts, and the cover's photo resolves out of dots.
+    overlay.classList.add("lift");
+    app.later(500, () => { overlay.hidden = true; });
+    if (coverImg) coverImg.style.opacity = 1;
+    if (coverBox && !skipped) { const slot = Magazine.slots().find((s) => s.id === -1); await Parts.halftone(coverBox, issue.photos[-1], slot.aspect, DOTS); }
+    screen.classList.remove("making");
+    if (!skipped) Haptics.thud();                  // the finished cover
+    state.assembled = true; app.save();
+    app.later(1800, () => hint.classList.add("on"));
+  }
+  $("[data-skip]").addEventListener("click", () => { skipped = true; overlay.querySelectorAll(".flyer").forEach((f) => f.remove()); });
+  assemble();
+</script>

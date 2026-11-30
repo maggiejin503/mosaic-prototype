@@ -1,0 +1,170 @@
+<!-- Straight after paying. Two beats.
+
+     First, for about two seconds, a title card on plain white: a fine
+     tick draws itself, "Thank you" rises into place in large italic, and
+     one line says nothing prints until they send it. No picture.
+
+     Then the card lifts away off the top of the screen, a small "Paid"
+     tag is left at the top, and the next thing to do comes up underneath:
+     the question "Who writes the words?", with its two answers as large
+     cards. Each card shows what it means: lines that write themselves, or
+     an empty line with a cursor waiting for theirs. Because the card
+     lifts off to show the question, it reads as a step done, not the end.
+
+     (In a flow where the words are not the next step, the same screen is
+     a short thank-you with one button to carry on.) -->
+<section class="screen s-paid" data-enter="fade">
+  <!-- The thank-you: a title card on white. It lifts away. -->
+  <div class="thanks" data-card>
+    <div class="in">
+      <svg class="ok" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M14.6 24.8l6.5 6.5 12.5-13.4"/></svg>
+      <h2><span>Thank you</span></h2>
+      <p data-marknote>Nothing prints until you send it.</p>
+    </div>
+  </div>
+
+  <!-- What it leaves behind: a small tag at the top -->
+  <div class="mark" data-mark>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12"/><path d="M6.6 12.6l3.6 3.6 7.2-7.8"/></svg><b data-mark-word>Paid</b>
+  </div>
+
+  <!-- The next thing to do: who writes the words -->
+  <div class="choose grow" data-choose hidden>
+    <h1 class="h-print">Who writes the words?</h1>
+    <p class="t-body muted sub">The captions and stories beside your photos.</p>
+    <div class="ways">
+      <button class="way" data-words="ai">
+        <span class="mini"><span class="lines" data-typed></span></span>
+        <span class="name"><b>Written for me</b><em>From the photos themselves</em></span><i class="chev"></i>
+      </button>
+      <button class="way" data-words="self">
+        <span class="mini"><span class="lines mine"><i class="cursor"></i>Your words</span></span>
+        <span class="name"><b>I’ll write my own</b><em>One photo at a time</em></span><i class="chev"></i>
+      </button>
+    </div>
+    <p class="t-caption muted">You can switch before it prints.</p>
+  </div>
+
+  <!-- When the words are not next: a thank-you and the way on -->
+  <div class="plain grow" data-plain>
+    <h1 class="h-print" data-thanks>Thank you</h1>
+    <p class="t-body muted sub">Now make it perfect. Every page is yours to change, until {{closes}}.</p>
+  </div>
+
+  <!-- The second copy, offered once, while the card is still warm. -->
+  <div class="more" data-opt="copies=after|both" data-show="copies=1">
+    <div><b>Want a second copy?</b><p>{{copyWhy}} {{copy}}, printed with yours.</p></div>
+    <button class="btn compact line" data-add>Add · {{copy}}</button>
+  </div>
+
+  <div class="foot" data-plain-foot><button class="btn" data-go="next" data-next>Look through it</button></div>
+</section>
+
+<style>
+  .s-paid { align-items: stretch; text-align: center; }
+  /* ── The thank-you card ── */
+  .s-paid .thanks { position: absolute; inset: 0; z-index: 5; overflow: hidden; display: none; place-items: center; background: var(--paper, #fff); color: var(--ink);
+    transition: transform .85s cubic-bezier(.76, 0, .24, 1); }
+  .s-paid.intro .thanks, .s-paid.lifting .thanks { display: grid; }
+  .s-paid .thanks .in { position: relative; display: grid; justify-items: center; padding: 0 28px 4%; }
+  /* A fine tick, drawn: the ring first, then the stroke */
+  .s-paid .thanks .ok { width: 44px; height: 44px; fill: none; stroke: var(--green); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; rotate: -90deg; }
+  .s-paid .thanks .ok circle { stroke-dasharray: 139; animation: thanks-draw .7s cubic-bezier(.6, 0, .2, 1) .25s backwards; }
+  .s-paid .thanks .ok path { rotate: 90deg; transform-origin: 24px 24px; stroke-width: 2.2; stroke-dasharray: 28; animation: thanks-tick .4s ease-out .85s backwards; }
+  @keyframes thanks-draw { from { stroke-dashoffset: 139; } }
+  @keyframes thanks-tick { from { stroke-dashoffset: 28; } }
+  /* The words rise into place from behind their own edge */
+  .s-paid .thanks h2 { margin: 18px 0 0; overflow: hidden; padding: 0 10px 8px; font: italic 400 68px/72px var(--serif); letter-spacing: -1.2px; }
+  .s-paid .thanks h2 span { display: block; animation: thanks-rise 1s cubic-bezier(.2, .8, .2, 1) .55s backwards; }
+  @keyframes thanks-rise { from { translate: 0 112%; } }
+  .s-paid .thanks p { margin-top: 4px; font: 400 15px/21px var(--sans); color: var(--muted); animation: thanks-note .7s ease 1.15s backwards; }
+  @keyframes thanks-note { from { opacity: 0; translate: 0 8px; } }
+  /* Then the whole card lifts away off the top */
+  .s-paid.lifting .thanks { transform: translateY(-101%); }
+
+  /* ── What it leaves: a small "Paid" tag at the top ── */
+  .s-paid .mark { position: absolute; z-index: 3; left: 50%; top: calc(var(--safe-top) + 26px); display: flex; align-items: center; gap: 7px; white-space: nowrap; transform: translate(-50%, -50%); }
+  .s-paid .mark svg { width: 18px; height: 18px; flex: none; }
+  .s-paid .mark circle { fill: var(--green); }
+  .s-paid .mark path { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .s-paid .mark b { font: 600 14px/18px var(--sans); }
+  .s-paid.lifting .mark { animation: mark-in .6s var(--spring) .5s backwards; }
+  @keyframes mark-in { from { opacity: 0; scale: .6; } }
+  /* Until the card has lifted, what comes next waits out of sight */
+  .s-paid:not(.go) .choose, .s-paid:not(.go) .plain, .s-paid:not(.go) .more, .s-paid:not(.go) .foot, .s-paid:not(.go) .mark { visibility: hidden; }
+
+  /* The question, and its two answers */
+  .s-paid .choose, .s-paid .plain { display: flex; flex-direction: column; justify-content: center; gap: 0; padding: 0 var(--gutter) 10px; }
+  .s-paid h1 { font-size: 40px; line-height: 42px; animation: paid-rise .7s var(--ease) .3s backwards; }
+  .s-paid .sub { margin: 10px 20px 26px; animation: paid-rise .7s var(--ease) .4s backwards; }
+  .s-paid .ways { display: grid; gap: 12px; }
+  .s-paid .way { display: grid; grid-template-columns: 1fr auto; align-items: center; row-gap: 12px; padding: 12px 14px 15px 12px; border-radius: 22px; background: #fff; text-align: left;
+    box-shadow: inset 0 0 0 1px var(--rule), 0 6px 18px rgba(0,0,0,.05); transition: transform .25s var(--spring), box-shadow .2s; animation: paid-rise .7s var(--ease) backwards; }
+  .s-paid .way:nth-child(1) { animation-delay: .52s; } .s-paid .way:nth-child(2) { animation-delay: .64s; }
+  .s-paid .way:active { transform: scale(.975); box-shadow: inset 0 0 0 1.5px var(--ink), 0 6px 18px rgba(0,0,0,.05); }
+  /* What each answer means, shown: lines writing themselves, or a cursor waiting */
+  .s-paid .mini { grid-column: 1 / -1; display: block; padding: 13px 15px; border-radius: 13px; background: var(--wash); }
+  .s-paid .lines { display: block; height: 60px; overflow: hidden; font: 400 14px/20px var(--sans); color: var(--ink); }
+  .s-paid .lines.mine { color: #a4a4a8; }
+  .s-paid .lines .cursor { display: inline-block; vertical-align: -3px; width: 2px; height: 17px; margin-right: 3px; background: var(--red); animation: paid-blink 1s steps(1) infinite; }
+  @keyframes paid-blink { 50% { opacity: 0; } }
+  .s-paid .name { display: grid; gap: 1px; padding-left: 3px; }
+  .s-paid .name b { font: 600 18px/23px var(--sans); }
+  .s-paid .name em { font: 400 14px/19px var(--sans); color: var(--muted); font-style: normal; }
+  .s-paid .choose > .t-caption { margin-top: 18px; animation: paid-rise .7s var(--ease) .82s backwards; }
+  @keyframes paid-rise { from { opacity: 0; translate: 0 14px; } }
+
+  .s-paid .more { flex: none; margin: 0 var(--gutter) 12px; display: flex; align-items: center; gap: 12px; text-align: left; padding: 14px 16px; border-radius: 16px; background: var(--wash); animation: paid-rise .7s var(--ease) .9s backwards; }
+  .s-paid .more > div { flex: 1; }
+  .s-paid .more b { font: 600 15px/20px var(--sans); }
+  .s-paid .more p { font: 400 13px/18px var(--sans); color: var(--muted); }
+  .s-paid .more .btn { width: auto; white-space: nowrap; }
+  .s-paid .foot { flex: none; }
+  /* Reopened on this screen (the app was closed here): everything is simply there */
+  .s-paid.resumed, .s-paid.resumed * { animation: none !important; }
+  .s-paid [hidden] { display: none !important; }
+</style>
+
+<script>
+  app.ensureIssue(); app.ensureCover();
+  const $ = (q) => screen.querySelector(q);
+  // A subscriber's issue for the month was already covered: nothing was paid just now
+  // (unless they added copies), so the tag says "Included" and the card says so too.
+  if (app.covered()) { $("[data-thanks]").textContent = "Ready to finish"; if (app.state.copies < 2) { $("[data-mark-word]").textContent = "Included"; $("[data-marknote]").textContent = "It’s in your subscription. Nothing prints until you send it."; } }
+
+  // The two beats: the thank-you card, then it lifts away and what comes next arrives.
+  const HOLD = 2300;           // how long the thank-you card stays, in ms
+  // It plays once, straight after paying; coming back to this screen later goes right to the question.
+  const beats = !app.still && !app.bare && !screen.classList.contains("resumed") && !app.state.thanked;
+  app.state.thanked = true; app.save();
+  if (beats) {
+    screen.classList.add("intro");
+    app.later(900, Haptics.success);          // as the tick is drawn
+    app.later(HOLD, () => { screen.classList.remove("intro"); screen.classList.add("lifting", "go"); Haptics.tick(); });
+    app.later(HOLD + 1000, () => $("[data-card]").remove());
+  } else screen.classList.add("go");
+  // What comes next in the flow decides what this screen is.
+  const after = app.flow[app.flow.indexOf("paid") + 1];
+  $("[data-next]").textContent = after === "check" ? "Check my photos" : "Look through it";
+  // If writing the words is the next step, it is offered, not started.
+  const choosing = after === "building" || after === "words";
+  $("[data-choose]").hidden = !choosing; $("[data-plain]").hidden = choosing; $("[data-plain-foot]").hidden = choosing;
+  if (choosing) {
+    // The story beside one of their photos, for the "written for me" preview.
+    const text = Magazine.design.pages.flatMap((p) => p.textSlots).find((t) => t.role === "description" && !t.source && app.photo(app.state.layout[t.photo]));
+    const photo = app.photo(app.state.layout[text ? text.photo : -1]) || app.state.photos[0];
+    // "Written for me": the lines write themselves, pause, and start again.
+    const typed = $("[data-typed]"), line = (photo.note || "Sat by the water and stayed a while.").slice(0, 110);
+    if (app.still || app.bare) typed.textContent = line;
+    else app.later(HOLD + 900, async function loop() { await Parts.type(typed, line, 34); app.later(1900, () => { typed.textContent = ""; app.later(350, loop); }); });
+  }
+  screen.querySelectorAll("[data-words]").forEach((b) => b.addEventListener("click", () => {
+    app.state.words = b.dataset.words; app.save();
+    // Written for them: on to our writing screen. Their own: on to the page where they write.
+    app.go(b.dataset.words === "ai" ? "building" : "write", "fade");
+  }));
+  $("[data-add]")?.addEventListener("click", () => {
+    app.state.copies = 2; app.save(); app.refresh(); Haptics.success();
+    app.toast(`Second copy added · ${app.money(PRICES.copy)}`);
+  });
+</script>

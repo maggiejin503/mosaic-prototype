@@ -1,0 +1,100 @@
+<!-- You: one line for each thing, and the detail behind a tap. -->
+<section class="screen s-you" data-enter="fade">
+  <div class="inner grow">
+    <header class="pad">
+      <h1 class="h-print">You</h1>
+      <div class="who"><i class="initial" data-initial></i><div><b data-name></b><p class="t-caption muted" data-account></p></div></div>
+      <!-- Skipped the account at checkout: everything is on this phone, and signing in is offered here -->
+      <button class="btn line compact keep" data-keep hidden>Sign in with Apple to keep it everywhere</button>
+    </header>
+
+    <div class="pad">
+      <div class="ruled cascade">
+        <button data-sheet="#sub" data-sub-row><span class="grow"><b>Subscription</b></span><span class="amount" data-sub-line></span><i class="chev"></i></button>
+        <button data-sheet="#addr"><span class="grow"><b>Shipping address</b><p data-address></p></span><i class="chev"></i></button>
+        <div><span class="grow"><b>Reminders</b><p>Before each month closes</p></span><button class="switch on" aria-label="Reminders"></button></div>
+        <button><span class="grow"><b>How it works</b></span><i class="chev"></i></button>
+        <button><span class="grow"><b>Help and contact</b></span><i class="chev"></i></button>
+      </div>
+      <div class="small"><button class="link">Privacy</button><button class="link">Terms</button><button class="link">Sign out</button><button class="link" style="color:var(--error)">Delete account</button></div>
+    </div>
+    <div class="under-tabs"></div>
+  </div>
+
+  <!-- Sheet: the subscription, in full -->
+  <div class="sheet" id="sub">
+    <div class="body">
+      <div class="t-title center" data-sub-title></div>
+      <div class="ruled" style="margin-top:14px" data-sub-facts></div>
+      <button class="btn line" style="margin-top:16px" data-sub-main></button>
+      <button class="link" style="color:var(--error);justify-self:center" data-cancel>Cancel subscription</button>
+    </div>
+  </div>
+
+  <!-- Sheet: the address -->
+  <div class="sheet" id="addr">
+    <div class="body">
+      <div class="t-title center">Shipping address</div>
+      <div class="fields" style="margin-top:14px">
+        <input class="field" placeholder="Full name" data-a-name>
+        <input class="field" placeholder="Street address" data-a-street>
+        <input class="field" placeholder="Apartment, suite (optional)" data-a-apt>
+        <div class="two"><input class="field" placeholder="City" data-a-city><input class="field" placeholder="ZIP" data-a-zip></div>
+      </div>
+      <button class="btn" style="margin-top:16px" data-close>Save</button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .s-you .inner { overflow-y: auto; scrollbar-width: none; }
+  .s-you .inner::-webkit-scrollbar { display: none; }
+  .s-you header { padding-top: 18px; padding-bottom: 18px; }
+  .s-you.has-back header { padding-top: 52px; }
+  .s-you h1 { text-align: left; }
+  .s-you .who { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
+  .s-you .keep { margin-top: 14px; text-transform: none; letter-spacing: 0; font: 500 14px/18px var(--sans); }
+  .s-you [hidden] { display: none !important; }
+  .s-you .who b { font: 600 16px/21px var(--sans); }
+  .s-you .initial { animation: initial-in .7s var(--spring) backwards; }
+  @keyframes initial-in { from { scale: 0; rotate: -40deg; } }
+  .s-you .initial { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--wash); display: grid; place-items: center; font: 600 18px/1 var(--sans); font-style: normal; }
+  .s-you .ruled > * { min-height: 54px; }
+  .s-you .amount { font-weight: 400; color: var(--muted); }
+  .s-you .small { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 16px; }
+  .s-you .small .link { padding: 6px 0; }
+  .s-you .switch { flex: none; width: 51px; height: 31px; border-radius: 999px; background: var(--rule); position: relative; transition: .25s; }
+  .s-you .switch::after { content: ""; position: absolute; left: 2px; top: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.2); transition: .25s var(--spring); }
+  .s-you .switch.on { background: var(--green); }
+  .s-you .switch.on::after { left: 22px; }
+  .s-you .sheet .body { display: grid; }
+  .s-you [hidden] { display: none !important; }
+</style>
+
+<script>
+  const $ = (q) => screen.querySelector(q), s = app.state;
+  const name = s.name || SAMPLE_PERSON.name;
+  $("[data-initial]").textContent = name[0].toUpperCase();
+  $("[data-name]").textContent = name;
+  $("[data-account]").textContent = s.signedIn ? "Signed in with Apple" : "Saved to this phone only";
+  $("[data-keep]").hidden = Boolean(s.signedIn);
+  $("[data-keep]").addEventListener("click", () => { s.signedIn = true; if (!s.name) s.name = SAMPLE_PERSON.name; app.save(); Haptics.success(); app.toast("Signed in. Your issues are on all your devices."); app.go("you", "fade"); });
+  $("[data-address]").textContent = s.paid ? `${SAMPLE_PERSON.street}, ${SAMPLE_PERSON.apt}, ${SAMPLE_PERSON.city}` : "Not set yet";
+  for (const k of ["street", "apt", "city", "zip"]) $(`[data-a-${k}]`).value = SAMPLE_PERSON[k];
+  $("[data-a-name]").value = name;
+  $(".switch").addEventListener("click", (e) => { e.currentTarget.classList.toggle("on"); Haptics.tick(); });
+
+  // The subscription: one line here, everything else behind the tap.
+  const money = app.money(PRICES.sub);
+  $("[data-sub-line]").textContent = s.subscribed ? `Monthly · ${money}` : "None";
+  $("[data-sub-title]").textContent = s.subscribed ? `Monthly, ${money}` : "No subscription";
+  const facts = s.subscribed
+    ? [["Renews", `${MONTH.renews}, on the 1st of each month`], ["This month", "Paid for"], ["Skip a month", "That payment carries over to the next issue"], ["Cancel", "Any time. It ends with the month you’ve paid for"]]
+    : [["Price", `${money} an issue, instead of ${app.money(PRICES.single)}`], ["Billing", "On the 1st of each month"], ["Skip a month", "That payment carries over to the next issue"], ["Cancel", "Any time"]];
+  $("[data-sub-facts]").innerHTML = facts.map(([a, b]) => `<div><span class="grow"><b>${a}</b></span><span class="amount" style="text-align:right;white-space:normal;max-width:62%">${b}</span></div>`).join("");
+  $("[data-sub-main]").textContent = s.subscribed ? "Update card" : `Subscribe · ${money} a month`;
+  $("[data-cancel]").hidden = !s.subscribed;
+  $("[data-sub-main]").addEventListener("click", () => { if (!s.subscribed) { s.subscribed = true; s.plan = "sub"; app.save(); Haptics.success(); app.closeSheet(); app.go("you", "fade"); } else app.toast("Card details aren’t built in the prototype"); });
+  $("[data-cancel]").addEventListener("click", () => { s.subscribed = false; app.save(); app.closeSheet(); app.toast("Cancelled. It ends with the month you’ve paid for."); app.later(400, () => app.go("you", "fade")); });
+  Parts.tabs(screen, "you");
+</script>

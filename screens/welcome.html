@@ -1,0 +1,130 @@
+<!-- The first screen: the whole idea in one sentence, set large, with a
+     small window of photos set into three of its lines.
+
+       Your camera roll
+       [photos] made into
+       a magazine, [photos]
+       shipped to
+       your door. [photos]
+
+     The lines rise in one after another. Each window is a small rounded
+     frame that keeps changing from one photo to the next, each on its own
+     beat so they never all change at once. Two windows lie on their side
+     and show landscape photos; the one beside "a magazine," stands upright
+     and shows portrait photos, so no picture is cropped out of its shape.
+     All three are the same size (one turned on its end) and sit straight.
+     A tap on a window turns it to its next photo. Under the sentence:
+     one button. (The price comes later, with the magazine.)
+     The name is asked later, once, when it is needed for the cover. -->
+<section class="screen s-welcome" data-enter="fade">
+  <div class="t-wordmark mark">mosaic</div>
+
+  <div class="grow"></div>
+  <h1 class="pitch">
+    <span class="ln" style="--i:0"><span class="clip"><span class="w">Your camera roll</span></span></span>
+    <span class="ln" style="--i:1"><i class="win wide" data-win="0"></i><span class="clip"><span class="w">made into</span></span></span>
+    <span class="ln roomy" style="--i:2"><span class="clip"><span class="w">a magazine,</span></span><i class="win tall" data-win="1"></i></span>
+    <span class="ln" style="--i:3"><span class="clip"><span class="w">shipped to</span></span></span>
+    <span class="ln" style="--i:4"><span class="clip"><span class="w">your door.</span></span><i class="win wide" data-win="2"></i></span>
+  </h1>
+  <div class="grow"></div>
+
+  <div class="foot late">
+    <button class="btn" data-go="next">Pick your photos</button>
+    <button class="link" data-sheet="#signin">I already have an account</button>
+  </div>
+
+  <!-- Sheet: signing in to an account they already have. With Apple, or
+       with the email they signed up with. Either way they land on Home,
+       with their subscription and their past issues in place. (Pretend:
+       no account is checked; it signs in a sample subscriber.) -->
+  <div class="sheet" id="signin">
+    <div class="body center">
+      <div class="t-title">Welcome back</div>
+      <p class="t-caption muted" style="margin:6px 18px 18px">Sign in to pick up your subscription and your past issues.</p>
+      <div class="ways" data-ways>
+        <button class="btn pay" data-apple> Sign in with Apple</button>
+        <button class="btn line" data-email-way>Sign in with email</button>
+      </div>
+      <div class="ways" data-email hidden>
+        <input class="field" type="email" placeholder="Email" autocomplete="username" data-mail>
+        <input class="field" type="password" placeholder="Password" autocomplete="current-password">
+        <button class="btn" data-email-go>Sign in</button>
+        <button class="link" data-other-way>Use Apple instead</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .s-welcome { align-items: stretch; }
+  .s-welcome .backer { display: none; }       /* this is where everything starts */
+  .s-welcome .mark { margin: 22px 0 0; font-size: 26px; align-self: center; padding: 2px 4px; }
+
+  /* The sentence */
+  .s-welcome .pitch { margin: 0; padding: 0 16px; text-align: center; font: italic 400 47px/57px var(--serif); letter-spacing: -0.6px; }
+  .s-welcome .ln { display: flex; align-items: center; justify-content: center; gap: 12px; height: 57px; white-space: nowrap; }
+  /* The line with the upright window gets a little more room above and below, so the window touches nothing */
+  .s-welcome .ln.roomy { margin: 9px 0; }
+  /* Each line's words rise into place from below, from behind the line's own edge */
+  .s-welcome .clip { display: block; height: 57px; overflow: hidden; padding: 0 8px; margin: 0 -8px; }
+  .s-welcome .w { display: inline-block; animation: line-up .9s var(--ease) backwards; animation-delay: calc(450ms + var(--i) * 170ms); }
+  @keyframes line-up { from { transform: translateY(115%); } }
+
+  /* The three small windows in the sentence: rounded frames, each changing from photo to photo */
+  .s-welcome .win { position: relative; flex: none; display: block; border-radius: 11px; overflow: hidden; background: var(--wash); cursor: pointer;
+    box-shadow: 0 6px 16px rgba(0,0,0,.12);
+    animation: win-in .7s var(--spring) backwards, win-float 5.5s ease-in-out infinite alternate; animation-delay: calc(750ms + var(--i) * 170ms), calc(var(--i) * -1.3s); }
+  .s-welcome .win.wide { width: 82px; height: 48px; }          /* lying down: landscape photos */
+  .s-welcome .win.tall { width: 48px; height: 82px; }   /* standing up: portrait photos */
+  @keyframes win-in { from { transform: scale(0); } }
+  @keyframes win-float { from { translate: 0 2px; } to { translate: 0 -3px; } }
+  /* A tap turns it to the next photo */
+  .s-welcome .win.pop { transition: scale .35s var(--spring); }
+  .s-welcome .win.press { scale: .88; }
+  .s-welcome .win img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.12); transition: opacity .7s ease, transform 3.2s ease-out; }
+  .s-welcome .win img.on { opacity: 1; transform: none; }
+
+  .s-welcome .foot { display: grid; gap: 4px; justify-items: center; }
+  .s-welcome .ways { display: grid; gap: 8px; justify-items: center; }
+  .s-welcome .ways .btn.line { text-transform: none; letter-spacing: -0.2px; font: 500 17px/22px var(--sans); padding: 14px 20px; }
+  .s-welcome [hidden] { display: none !important; }
+  .s-welcome .late { animation: welcome-rise .8s var(--ease) backwards; animation-delay: 1.55s; }
+  .s-welcome .foot.late { animation-delay: 1.7s; }
+  @keyframes welcome-rise { from { opacity: 0; transform: translateY(14px); } }
+</style>
+
+<script>
+  const $ = (q) => screen.querySelector(q);
+  // Signing in (pretend): they become a sample subscriber and go to Home,
+  // where this month's issue is waiting to be started and already covered.
+  function signIn() {
+    const s = app.state;
+    Object.assign(s, { signedIn: true, member: true, subscribed: true, plan: "sub", name: s.name || SAMPLE_PERSON.name });
+    app.save(); Haptics.success(); app.closeSheet();
+    app.later(300, () => { app.go("home", "fade"); app.toast(`Welcome back, ${app.vars().first}`); });
+  }
+  $("[data-apple]").addEventListener("click", signIn);
+  $("[data-email-go]").addEventListener("click", signIn);
+  const way = (email) => { $("[data-ways]").hidden = email; $("[data-email]").hidden = !email; if (email) $("[data-mail]").focus(); };
+  $("[data-email-way]").addEventListener("click", () => way(true));
+  $("[data-other-way]").addEventListener("click", () => way(false));
+
+  // Each window has its own handful of photos and its own beat. The two
+  // lying down take landscape photos; the upright one takes portrait ones.
+  const SETS = [["onboarding-5", "onboarding-21", "onboarding-12", "onboarding-30", "onboarding-9", "onboarding-18", "onboarding-27"],
+                ["onboarding-3", "cover-fan-1", "onboarding-1", "cover-fan-3"],
+                ["onboarding-16", "onboarding-8", "onboarding-24", "onboarding-35", "onboarding-11", "onboarding-2", "onboarding-33"]];
+  const EVERY = 2600;                   // how long a photo stays, in each window
+  screen.querySelectorAll("[data-win]").forEach((win, k) => {
+    const imgs = SETS[k].map((n, i) => { const img = new Image(); img.src = `assets/photos/${n}.jpg`; img.alt = ""; if (i === 0) img.className = "on"; win.appendChild(img); return img; });
+    let at = 0;
+    const turn = () => { imgs[at].classList.remove("on"); at = (at + 1) % imgs.length; imgs[at].classList.add("on"); };
+    // A tap turns it on the spot, with a small press.
+    win.addEventListener("click", () => { turn(); Haptics.tick(); win.classList.add("pop", "press"); setTimeout(() => win.classList.remove("press"), 120); });
+    if (app.still || app.bare) return;
+    const next = () => { turn(); app.later(EVERY, next); };
+    app.later(1900 + k * (EVERY / 3), next);      // staggered: one changes, then the next, then the third
+  });
+
+</script>

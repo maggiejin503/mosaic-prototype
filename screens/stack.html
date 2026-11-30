@@ -1,0 +1,106 @@
+<!-- The shelf: a place for every month of the year. Issues they have made
+     stand on it as covers; the months to come are empty places waiting.
+     It shows what they have, and that there is more to fill. Tap a cover
+     for where it is, to look through it, or to order another copy. -->
+<section class="screen s-stack" data-enter="fade">
+  <div class="inner grow">
+    <header class="pad"><h1 class="h-print">Your shelf</h1><p class="t-caption muted" data-count></p></header>
+    <div class="shelves pad" data-shelves></div>
+    <div class="under-tabs"></div>
+  </div>
+
+  <!-- Sheet: one issue -->
+  <div class="sheet" id="issue">
+    <div class="body center">
+      <div class="big" data-big></div>
+      <div class="t-title" data-title></div>
+      <p class="t-caption muted" data-line style="margin:4px 0 16px"></p>
+      <button class="btn" data-open>Look through it</button>
+      <button class="btn line" data-copy style="margin-top:8px">Order another copy · {{copy}}</button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .s-stack .inner { overflow-y: auto; scrollbar-width: none; }
+  .s-stack .inner::-webkit-scrollbar { display: none; }
+  .s-stack header { padding-top: 18px; padding-bottom: 8px; text-align: left; }
+  .s-stack.has-back header { padding-top: 52px; }
+  .s-stack h1 { text-align: left; }
+  /* Rows of three, each standing on a shelf */
+  .s-stack .shelves { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 16px; row-gap: 0; }
+  .s-stack .place { position: relative; display: grid; align-content: end; gap: 8px; padding: 22px 0 30px; }
+  /* the shelf: a line under each row */
+  .s-stack .place::after { content: ""; position: absolute; left: -8px; right: -8px; bottom: 24px; height: 2px; background: rgba(18,18,18,.12); box-shadow: 0 6px 10px rgba(0,0,0,.06); }
+  .s-stack .place b { position: absolute; left: 0; right: 0; bottom: 4px; font: 500 10.5px/14px var(--sans); letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); text-align: center; }
+  .s-stack .place .book { position: relative; aspect-ratio: 0.772; box-shadow: 0 0 0 .5px rgba(18,18,18,.12), 3px 4px 10px rgba(0,0,0,.14); cursor: pointer; transition: transform .3s var(--spring); transform-origin: 50% 100%; overflow: hidden; }
+  .s-stack .place .book:active { transform: scale(.96); }
+  .s-stack .place .book img { width: 100%; height: 100%; object-fit: cover; }
+  .s-stack .place .more { position: absolute; right: -6px; top: 14px; z-index: 2; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--ink); color: #fff; font: 600 11px/20px var(--sans); text-align: center; }
+  /* A month not yet made: an empty place */
+  .s-stack .place .gap { aspect-ratio: 0.772; border: 1.5px dashed rgba(18,18,18,.16); border-radius: 3px; display: grid; place-items: center; font: italic 400 17px/20px var(--serif); color: #b4b4b8; text-align: center; padding: 6px; }
+  .s-stack .place.now .gap { border-color: rgba(18,18,18,.4); color: var(--ink); }
+  .s-stack .place.in { animation: shelf-in .6s var(--spring) backwards; animation-delay: calc(var(--i) * 45ms); }
+  @keyframes shelf-in { from { opacity: 0; transform: translateY(14px); } }
+  /* Each book is slid onto the shelf from the side, leaning, and then stands up straight */
+  .s-stack .place.in .book { animation: book-on .8s var(--spring) backwards; animation-delay: calc(260ms + var(--i) * 150ms); }
+  @keyframes book-on { 0% { opacity: 0; translate: 46px 0; rotate: 13deg; } 55% { opacity: 1; translate: 0 0; rotate: 6deg; } 80% { rotate: -1.5deg; } }
+  /* A tapped book is pulled forward off the shelf while its sheet is open */
+  .s-stack .place .book { transition: transform .3s var(--spring), translate .4s var(--spring), scale .4s var(--spring), box-shadow .4s; }
+  .s-stack .place .book.pulled { translate: 0 -12px; scale: 1.06; box-shadow: 0 0 0 .5px rgba(18,18,18,.12), 0 18px 26px rgba(0,0,0,.22); }
+  /* The place that opens next waits with a slow pulse */
+  .s-stack .place.next .gap, .s-stack .place.now .gap { animation: gap-wait 2.8s ease-in-out infinite; }
+  @keyframes gap-wait { 50% { border-color: rgba(18,18,18,.5); color: var(--ink); scale: 1.02; } }
+  .s-stack .big { position: relative; }
+  .s-stack .big { width: 120px; margin: 0 auto 14px; box-shadow: 0 10px 26px rgba(0,0,0,.16); }
+  .s-stack .big img { width: 100%; }
+  .s-stack [hidden] { display: none !important; }
+</style>
+
+<script>
+  const $ = (q) => screen.querySelector(q), s = app.state;
+  // The year on the shelf, from their first issue: twelve months.
+  const MONTHS = ["Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug"];
+  const made = { Sep: [{ title: "September 2026", img: SAMPLE_STACK[0].cover, status: "Delivered" }], Oct: [{ title: "October 2026", img: SAMPLE_STACK[1].cover, status: "Delivered" }], Nov: [] };
+  for (const d of s.done || []) made.Nov.push({ title: `${MONTH.title} · issue ${d.no}`, issue: d.issue, status: d.status });
+  if (s.paid && s.photos.length) made.Nov.push({ title: MONTH.title + ((s.issueNo || 1) > 1 ? ` · issue ${s.issueNo}` : ""), issue: app.issue(), status: s.sent ? "At the printer" : "Paid, not sent yet", mine: true });
+
+  const shelves = $("[data-shelves]");
+  let total = 0;
+  MONTHS.forEach((m, i) => {
+    const list = made[m] || [], place = document.createElement("div");
+    place.className = "place in"; place.style.setProperty("--i", i);
+    if (list.length) {
+      total += list.length;
+      const top = list[list.length - 1], book = document.createElement("div"); book.className = "book";
+      if (top.issue) book.appendChild(Magazine.draw(Magazine.pages()[0], top.issue, { words: false })); else book.innerHTML = `<img src="${top.img}" alt="">`;
+      book.addEventListener("click", () => { pulled = book; book.classList.add("pulled"); if (app.still) open(top); else app.later(180, () => open(top)); });
+      place.appendChild(book);
+      if (list.length > 1) place.insertAdjacentHTML("beforeend", `<span class="more">${list.length}</span>`);
+    } else {
+      const now = m === "Nov", next = m === "Dec";
+      if (now) place.classList.add("now"); if (next) place.classList.add("next");
+      place.insertAdjacentHTML("beforeend", `<div class="gap">${now ? "In the making" : next ? "Opens<br>Dec 1" : ""}</div>`);
+    }
+    place.insertAdjacentHTML("beforeend", `<b>${m}</b>`);
+    shelves.appendChild(place);
+  });
+  $("[data-count]").textContent = `${total} ${total === 1 ? "issue" : "issues"} so far. ${12 - Object.values(made).filter((l) => l.length).length} months still to fill.`;
+
+  // The book pulled forward goes back when its sheet closes.
+  let pulled = null;
+  $("#issue").addEventListener("closed", () => { pulled?.classList.remove("pulled"); pulled = null; });
+  Parts.tilt($("[data-big]"), { max: 20 });
+
+  // One issue, opened.
+  function open(it) {
+    const big = $("[data-big]"); big.querySelectorAll(":scope > :not(.gloss)").forEach((c) => c.remove());
+    if (it.issue) big.appendChild(Magazine.draw(Magazine.pages()[0], it.issue, { words: false })); else big.insertAdjacentHTML("afterbegin", `<img src="${it.img}" alt="">`);
+    $("[data-title]").textContent = it.title; $("[data-line]").textContent = it.status;
+    $("[data-open]").hidden = !it.mine;
+    Haptics.tap(); app.sheet("#issue");
+  }
+  $("[data-open]").addEventListener("click", () => { app.closeSheet(); app.go("edit", "fade"); });
+  $("[data-copy]").addEventListener("click", () => { app.closeSheet(); app.toast("Ordered. Your copy is printing."); Haptics.success(); });
+  Parts.tabs(screen, "stack");
+</script>

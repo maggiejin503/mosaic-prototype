@@ -1,0 +1,71 @@
+<!-- The wordmark, alone. It appears out of fine grain, the way ink builds
+     up in a print: tiny specks scattered at random, more and more of them,
+     until the word is solid. The specks never grow, so it is grainy from
+     the first moment to the last (no big dots at the end). The specks
+     are the colours of the app icon's mosaic: mostly its creams and tans,
+     with its reds, pinks, yellow, greens and blue scattered through, and
+     they shimmer as some of them change every moment. Only at the end
+     does the colour drain away, leaving the finished word in plain ink. It holds a
+     moment, and the app moves on: for a new customer to the start, for a
+     returning one to where they left off. -->
+<section class="screen s-splash" data-enter="fade">
+  <div class="mark" data-mark>
+    <div class="t-wordmark">mosaic</div>
+    <!-- The same word again on top, painted only where a speck is flashing colour -->
+    <div class="t-wordmark tint" aria-hidden="true" data-tint>mosaic</div>
+  </div>
+</section>
+
+<style>
+  .s-splash { align-items: center; justify-content: center; }
+  .s-splash .mark { position: relative; }
+  .s-splash .t-wordmark { font-size: 74px; padding: 6px 4px; }
+  .s-splash .tint { position: absolute; left: 0; top: 0; color: transparent; -webkit-background-clip: text; background-clip: text; background-position: 0 0; background-repeat: no-repeat; opacity: 0; }
+</style>
+
+<script>
+  // How it plays. Change these to retime or restyle it.
+  const back = app.resumeTo; app.resumeTo = null;
+  const GRAIN_MS = back ? 1600 : 2600;  // the grain filling in until the word is solid, in ms
+  const HOLD = back ? 500 : 1000;       // the finished word, before moving on
+  const SPECK = 2;                      // the size of one speck of grain, in points (bigger = coarser)
+  const FLASH = 120;                    // how often the colours shimmer, in ms
+  const SHIMMER = 0.2;                  // how much of the grain changes colour each time (0 to 1)
+  const COLOUR = 0.94;                  // how much of the grain is coloured while it builds; the rest is ink (0 to 1)
+  // The app icon's own colours (taken from icon.png). Each is listed with
+  // how often it turns up: the icon is mostly creams and tans, with a few bright tiles.
+  const TILES = [["#e9d0aa", 7], ["#d7b888", 7], ["#d6bfa7", 6], ["#cbbba5", 5], ["#c7a26a", 7], ["#dad6cf", 4], ["#b59770", 5], ["#a98061", 5], ["#8e5e4a", 4],
+                 ["#c42543", 6], ["#d92f78", 5], ["#e793d7", 3], ["#dac354", 5], ["#087b4d", 4], ["#49766d", 3], ["#146dbf", 5], ["#434238", 2]];
+  const COLORS = TILES.flatMap(([c, n]) => Array(n).fill(c));
+
+  if (!app.still && !app.bare) {
+    const mark = screen.querySelector("[data-mark]"), tint = screen.querySelector("[data-tint]");
+    // A sheet of specks on the same grid as the grain, most of them empty
+    // and some coloured. Laid over the word, only its coloured specks show.
+    const COLS = Math.ceil(mark.offsetWidth / SPECK), ROWS = Math.ceil(mark.offsetHeight / SPECK);
+    const sheet = document.createElement("canvas"); sheet.width = COLS * SPECK * 2; sheet.height = ROWS * SPECK * 2;
+    const ink = sheet.getContext("2d");
+    tint.style.backgroundSize = `${COLS * SPECK}px ${ROWS * SPECK}px`;
+    // Each speck has a colour (or none: ink shows through). On every beat a share of them change, so it shimmers without strobing.
+    const pick = () => (Math.random() < COLOUR ? COLORS[Math.floor(Math.random() * COLORS.length)] : null);
+    const cells = Array.from({ length: COLS * ROWS }, pick);
+    const paint = () => {
+      ink.clearRect(0, 0, sheet.width, sheet.height);
+      for (let i = 0; i < cells.length; i++) {
+        if (!cells[i]) continue;
+        ink.fillStyle = cells[i];
+        ink.fillRect((i % COLS) * SPECK * 2, Math.floor(i / COLS) * SPECK * 2, SPECK * 2, SPECK * 2);
+      }
+      tint.style.backgroundImage = `url(${sheet.toDataURL()})`;
+    };
+    const beat = () => { for (let i = 0; i < cells.length; i++) if (Math.random() < SHIMMER) cells[i] = pick(); paint(); };
+    paint(); tint.style.opacity = 1;
+    const flashing = setInterval(beat, FLASH);
+    app.onLeave(() => clearInterval(flashing));
+    // The colour drains away over the last stretch, so the word ends in plain ink.
+    app.later(GRAIN_MS * 0.72, () => { tint.style.transition = `opacity ${Math.round(GRAIN_MS * 0.3)}ms ease`; tint.style.opacity = 0; });
+    await Parts.grainIn(mark, GRAIN_MS, SPECK);
+    clearInterval(flashing);
+  }
+  app.later(HOLD, () => (back ? app.resume(back) : app.go("next", "fade")));
+</script>

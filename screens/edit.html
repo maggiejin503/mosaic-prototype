@@ -1,0 +1,623 @@
+<!-- Their magazine, to flip through and put right.
+
+     One page at a time, large, swiped like a magazine. A strip of small
+     pages underneath jumps to any of them. Above the page, one line says
+     what still needs a look (a photo too small for its spot, a box with no
+     words) and "Show me" walks through those one by one. The photo check
+     lives here: the first time the pages open after paying, it runs along
+     the strip and marks what it finds.
+
+     Tapping a photo opens the photo tools and nothing else (move, zoom,
+     replace). Tapping words opens the words and nothing else.
+     Once paid, the button sends it to print; before paying, only the
+     cover and one page are here and the button leads to the paywall. -->
+<section class="screen s-edit">
+  <header class="pad">
+    <h1>{{monthTitle}}</h1><span class="pill" data-pill>Closes {{closesShort}}</span>
+  </header>
+
+  <!-- What still needs a look -->
+  <div class="todo pad" data-todo><i class="dot"></i><span data-todo-text></span><button class="link" data-show-me hidden>Show me</button></div>
+
+  <!-- The page in front of them -->
+  <div class="book grow" data-book></div>
+  <div class="kicker where" data-where></div>
+
+  <!-- Every page, small -->
+  <div class="strip" data-strip></div>
+
+  <div class="foot">
+    <button class="btn" data-main></button>
+    <p class="t-caption muted center" data-under></p>
+  </div>
+
+  <!-- Sheet: the photo, on its page. Move it, zoom it, replace it. -->
+  <div class="sheet full" id="photo">
+    <div class="head"><button class="link" data-close>Cancel</button><b>Photo</b><button class="link strong" data-done>Done</button></div>
+    <div class="body">
+      <div class="cropper" data-stage></div>
+      <div class="tools">
+        <span class="meter" data-meter><i></i><span></span></span>
+        <input type="range" min="1" max="3" step="0.01" value="1" data-zoom aria-label="Zoom">
+        <button class="link" data-reset>Reset</button>
+      </div>
+      <p class="t-caption muted hint" data-hint>Drag the photo to move it. Pinch to zoom.</p>
+      <!-- When the check has a question about this photo: what it is, and the ways to settle it -->
+      <div class="issue" data-issue hidden>
+        <p class="t-caption warn" data-warn></p>
+        <div class="fixes"><button class="btn compact" data-move hidden>Move to a smaller spot</button><button class="btn line compact" data-keep>Keep as it is</button></div>
+      </div>
+      <button class="btn line" data-replace>Replace this photo</button>
+    </div>
+  </div>
+
+  <!-- Sheet: the words beside one photo -->
+  <div class="sheet" id="words">
+    <div class="head"><button class="link" data-close>Cancel</button><b>Words</b><button class="link strong" data-words-done>Done</button></div>
+    <div class="body">
+      <div class="which"><img alt="" data-which-photo><span class="kicker" data-which></span></div>
+      <div data-caption>
+        <div class="t-label lab">Caption <span class="badge gold" data-written="caption">Written for you</span></div>
+        <input class="field" data-field="caption" placeholder="A short line beside the photo">
+        <div class="t-caption muted left" data-left="caption"></div>
+      </div>
+      <div data-note>
+        <div class="t-label lab">Description <span class="badge gold" data-written="note">Written for you</span></div>
+        <textarea class="field" rows="4" data-field="note" placeholder="Where you were, who you were with, how it went"></textarea>
+        <div class="t-caption muted left" data-left="note"></div>
+      </div>
+      <button class="btn line compact" data-ai-one hidden>Write this one for me</button>
+    </div>
+  </div>
+
+  <!-- Sheet: having every empty box written after all -->
+  <div class="sheet" id="askai">
+    <div class="body center">
+      <div class="t-title">Have the words written for you?</div>
+      <p class="t-body muted" style="margin:8px 12px 18px">Captions and stories are written for every empty box, from the photos themselves. Anything you’ve written stays exactly as it is.</p>
+      <button class="btn" data-ai-all>Write them for me</button>
+      <button class="link" data-close style="margin-top:6px">Not now</button>
+    </div>
+  </div>
+
+  <!-- Sheet: last check before printing -->
+  <!-- Sheet: who it's for. Asked once, at the end: the name goes on the
+       cover, so it is settled just before the issue is sent to print.
+       Switch the option off to skip it. -->
+  <div class="sheet" id="who" data-opt="gift=reveal">
+    <div class="body center">
+      <div class="t-title">One last thing: who is it for?</div>
+      <p class="t-caption muted" style="margin:6px 0 18px">Their name goes on the cover.</p>
+      <div class="pair" data-ask>
+        <button class="btn" data-me>Myself</button>
+        <button class="btn line" data-other>Someone else</button>
+      </div>
+      <div class="pair name" data-name hidden>
+        <input class="field" placeholder="Their name" autocapitalize="words" autocomplete="name">
+        <button class="btn" data-save>Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="send">
+    <div class="body center">
+      <div class="t-title">Send it to print?</div>
+      <p class="t-body muted" style="margin:8px 12px 14px">Every page prints as you see it here. After this, nothing can be changed.</p>
+      <p class="t-caption warn" data-send-warn hidden style="margin:0 12px 14px"></p>
+      <button class="btn" data-send>Send to print</button>
+      <button class="btn line compact" data-look hidden style="margin-top:8px">Show me those first</button>
+      <button class="btn line compact" data-sheet="#askai" data-fill-words hidden style="margin-top:8px">Have the empty ones written</button>
+      <button class="link" data-close style="margin-top:6px">Keep editing</button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .s-edit header { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; padding-bottom: 6px; min-height: 48px; }
+  .s-edit.has-back header { padding-left: 56px; }
+  .s-edit.has-back .backer { top: calc(var(--safe-top) + 6px); }
+  .s-edit h1 { font: italic 400 28px/32px var(--serif); letter-spacing: -0.2px; }
+
+  /* What still needs a look */
+  .s-edit .todo { flex: none; display: flex; align-items: center; gap: 9px; min-height: 36px; font: 500 13px/18px var(--sans); }
+  .s-edit .todo .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+  .s-edit .todo.ready .dot { background: var(--green); }
+  .s-edit .todo.checking .dot { background: var(--ink); animation: todo-blink .8s ease-in-out infinite; }
+  @keyframes todo-blink { 50% { opacity: .2; } }
+  .s-edit .todo span { flex: 1; }
+  .s-edit .todo .link { flex: none; padding: 6px 0 6px 8px; color: var(--ink); font-weight: 600; }
+
+  /* The page in front of them: one per swipe */
+  .s-edit .book { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; background: #f6f6f7; }
+  .s-edit .book::-webkit-scrollbar { display: none; }
+  .s-edit .turn { flex: none; width: 100%; height: 100%; scroll-snap-align: center; display: grid; place-items: center; }
+  .s-edit .turn .mag-page { flex: none; }
+  /* Depth while swiping: a page leaving the middle leans back and dims, the one arriving swings up to face you */
+  .s-edit .turn { perspective: 1100px; }
+  .s-edit .turn > .mag-page, .s-edit .turn > .sealed { scale: calc(1 - var(--a, 0) * .14); rotate: y calc(var(--d, 0) * -34deg); opacity: calc(1 - var(--a, 0) * .45); }
+  .s-edit .book .mag-photo { cursor: pointer; }
+  .s-edit .mag-photo.empty { display: grid; place-items: center; }
+  .s-edit .mag-photo.empty::after { content: "+"; font: 300 26px/1 var(--sans); color: #a4a4a8; }
+  .s-edit .book .mag-text:not([data-source]) { pointer-events: auto; cursor: pointer; }
+  .s-edit .book .mag-text.empty:not([data-source]) { outline: 1px dashed rgba(18,18,18,.3); background: rgba(252,168,31,.12); }
+  .s-edit .turn .sealed { width: 62%; }
+  .s-edit .flash { animation: flash .9s ease; }
+  @keyframes flash { 30% { box-shadow: 0 0 0 3px var(--gold); } }
+  /* The amber mark on a photo the check has a question about */
+  .q-badge { position: absolute; z-index: 9000; width: 20px; height: 20px; margin: 5px 0 0 -25px; border-radius: 50%; background: var(--gold); color: var(--ink); font: 700 12px/20px var(--sans); text-align: center; box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(0,0,0,.25); pointer-events: none; }
+  .s-edit .where { flex: none; padding: 9px 0 7px; background: #f6f6f7; }
+
+  /* Every page, small */
+  .s-edit .strip { flex: none; display: flex; gap: 5px; overflow-x: auto; padding: 9px var(--gutter); scrollbar-width: none; border-top: 1px solid var(--rule); }
+  .s-edit .strip::-webkit-scrollbar { display: none; }
+  .s-edit .strip button { position: relative; flex: none; height: 44px; opacity: .55; transition: opacity .2s, transform .25s var(--spring); }
+  .s-edit .strip button .mag-page { height: 100%; width: auto; pointer-events: none; box-shadow: 0 0 0 .5px rgba(18,18,18,.18); }
+  .s-edit .strip button.on { opacity: 1; transform: translateY(-3px); }
+  .s-edit .strip button.on .mag-page { box-shadow: 0 0 0 1.5px var(--ink); }
+  .s-edit .strip button.todo-here::after { content: ""; position: absolute; right: -2px; top: -2px; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 1.5px #fff; }
+  .s-edit .strip button.scan { opacity: 1; transform: translateY(-3px); }
+  .s-edit .foot { display: grid; gap: 6px; padding-top: 4px; }
+
+  /* The sheets */
+  .s-edit .head { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 14px 8px; font-size: 15px; }
+  .s-edit .head .link { text-decoration: none; font-size: 15px; color: var(--ink); }
+  .s-edit .head .strong { font-weight: 600; }
+  .s-edit .sheet .body { display: grid; gap: 12px; align-content: start; padding-bottom: 24px; }
+  .s-edit .cropper { position: relative; height: 330px; margin: 0 calc(var(--gutter) * -1); overflow: hidden; background: #e9e9ec; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .s-edit .cropper:active { cursor: grabbing; }
+  .s-edit .cropper .mag-page { position: absolute; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+  .s-edit .cropper * { pointer-events: none; }
+  /* A frame round the photo being adjusted; everything outside it steps back. What lies over the photo on the page stays, so the crop is the real one. */
+  .s-edit .cropper .marker { position: absolute; z-index: 8600; box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(18,18,18,.5), 0 0 0 2000px rgba(233,233,236,.55); }
+  .s-edit .cropper.round .marker { border-radius: 50%; }
+  .s-edit .tools { display: flex; align-items: center; gap: 12px; }
+  .s-edit .tools input { flex: 1; accent-color: var(--ink); min-width: 0; }
+  .s-edit .tools .link { padding: 4px 0; }
+  .s-edit .meter { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: rgba(41,158,92,.12); color: var(--green); font: 600 12px/16px var(--sans); white-space: nowrap; transition: background .3s, color .3s; }
+  .s-edit .meter i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .s-edit .meter.soft { background: rgba(252,168,31,.2); color: #9a6200; }
+  .s-edit .meter.poor { background: rgba(237,56,41,.12); color: var(--error); }
+  .s-edit .hint { text-align: center; margin-top: -4px; }
+  .s-edit .warn { color: #9a6200; }
+  .s-edit .warn.poor { color: var(--error); }
+  .s-edit .issue { display: grid; gap: 10px; }
+  .s-edit .fixes { display: flex; gap: 8px; }
+  .s-edit .fixes .btn { letter-spacing: 1px; font-size: 12px; }
+  .s-edit .which { display: flex; align-items: center; gap: 12px; }
+  .s-edit .which img { width: 52px; height: 52px; border-radius: 8px; object-fit: cover; }
+  .s-edit .lab { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .s-edit .lab .badge { letter-spacing: .6px; font-size: 9px; }
+  .s-edit textarea.field { resize: none; }
+  .s-edit .left { margin-top: 4px; text-align: right; }
+
+  /* A photo flying between its place on the page and the photo tools */
+  .s-edit .photo-fly { position: absolute; z-index: 70; overflow: hidden; pointer-events: none; box-shadow: 0 12px 28px rgba(0,0,0,.26); }
+  .s-edit .photo-fly.round { border-radius: 50%; }
+  .s-edit .photo-fly img { position: absolute; max-width: none; }
+  .s-edit .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .s-edit .pair.name { grid-template-columns: 1fr auto; }
+  .s-edit .pair.name .btn { width: auto; }
+  /* Sending: the pages gather into a stack */
+  .s-edit .gather { position: absolute; inset: 0; z-index: 80; background: rgba(255,255,255,0); transition: background .5s ease; overflow: hidden; }
+  .s-edit .gather.on { background: rgba(255,255,255,.97); }
+  .s-edit .gather-page { position: absolute; border-radius: 2px; overflow: hidden; box-shadow: 0 0 0 .5px rgba(18,18,18,.12), 0 8px 20px rgba(0,0,0,.16); }
+  .s-edit .gather .kicker { position: absolute; left: 0; right: 0; top: 66%; opacity: 0; transition: opacity .5s .3s; }
+  .s-edit .gather.on .kicker { opacity: 1; }
+  .s-edit [hidden] { display: none !important; }
+</style>
+
+<script>
+  app.ensureIssue(); app.ensureCover();
+  const $ = (q) => screen.querySelector(q);
+  const state = app.state, book = $("[data-book]"), strip = $("[data-strip]");
+  const slots = Magazine.slots();
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const wait = (ms) => new Promise((r) => app.later(ms, r));
+  const shrunk = () => screen.getBoundingClientRect().width / screen.offsetWidth || 1;      // the phone may be shown smaller
+  const keyOf = (role) => (role === "description" ? "note" : "caption");
+
+  // ── The pages ─────────────────────────────────────────────────────
+  // Before paying (sealed version) only the cover and the one chosen page are here.
+  const sealed = app.sealed();
+  const openNow = new Set(app.openPages());
+  const shown = sealed ? Magazine.pages().filter((p) => p.kind === "cover" || openNow.has(p)) : Magazine.pages();
+  const labelOf = (p) => (p.kind === "cover" ? "Cover" : p.kind === "cover-inside" ? "Inside front cover" : p.pageSpan === 2 ? `Pages ${p.firstPage} and ${p.firstPage + 1} of 32` : `Page ${p.firstPage} of 32`);
+
+  const turns = shown.map((page) => {
+    const turn = document.createElement("div"); turn.className = "turn"; turn.dataset.name = page.name; turn.dataset.label = labelOf(page);
+    book.appendChild(turn);
+    const thumb = document.createElement("button"); thumb.dataset.name = page.name; thumb.setAttribute("aria-label", labelOf(page));
+    strip.appendChild(thumb);
+    return { page, turn, thumb };
+  });
+  if (sealed) {
+    const turn = document.createElement("div"); turn.className = "turn"; turn.dataset.label = `${app.wrapped()} more pages inside`;
+    turn.appendChild(Parts.sealedCard()); book.appendChild(turn);
+  }
+
+  // Each page is as large as the room allows.
+  function size(t) {
+    const el = t.turn.querySelector(".mag-page"); if (!el) return;
+    const ratio = parseFloat(el.style.aspectRatio), w = book.clientWidth, h = book.clientHeight;
+    el.style.width = Math.min(w * (ratio > 1 ? 0.95 : 0.84), (h - 22) * ratio) + "px";
+  }
+  function drawTurn(t) {
+    t.turn.querySelector(".mag-page")?.remove();
+    const el = Magazine.draw(t.page, app.issue()); el.classList.add("leaf");
+    t.turn.appendChild(el); size(t);
+    setTimeout(() => Magazine.fit(el), 30);
+    t.thumb.replaceChildren(Magazine.draw(t.page, app.issue(), { words: false }));
+    badges(t);
+  }
+  // An amber mark on each photo the check has a question about.
+  function badges(t) {
+    t.turn.querySelectorAll(".q-badge").forEach((b) => b.remove());
+    if (sealed || state.sent || !state.paid) return;
+    const sheet = t.turn.querySelector(".mag-sheet");
+    for (const s of t.page.photoSlots) {
+      const slot = slots.find((x) => x.id === s.id), photo = app.photo(state.layout[s.id]);
+      if (!photo || photo.kept === s.id || !Quality.verdict(photo, slot).issues.length) continue;
+      const b = document.createElement("div"); b.className = "q-badge"; b.textContent = "!";
+      b.style.left = (s.frame.x + s.frame.w) * 100 + "%"; b.style.top = s.frame.y * 100 + "%";
+      sheet.appendChild(b);
+    }
+  }
+  turns.forEach(drawTurn);
+  new ResizeObserver(() => turns.forEach(size)).observe(book);
+  const redraw = (slotId) => turns.forEach((t) => { if (t.page.photoSlots.some((s) => s.id === slotId) || t.page.textSlots.some((x) => x.photo === slotId)) { drawTurn(t); t.turn.querySelector(".mag-page").classList.add("flash"); } });
+
+  // Which page is in front, and getting to another.
+  let at = 0;
+  const here = () => clamp(Math.round(book.scrollLeft / Math.max(1, book.clientWidth)), 0, book.children.length - 1);
+  function mark() {
+    at = here();
+    $("[data-where]").textContent = book.children[at].dataset.label || "";
+    turns.forEach((t, i) => t.thumb.classList.toggle("on", i === at));
+    const th = turns[at]?.thumb; if (th) strip.scrollTo({ left: th.offsetLeft - strip.clientWidth / 2 + th.offsetWidth / 2, behavior: app.still ? "auto" : "smooth" });
+  }
+  let marking = null;
+  // How far each page is from the middle, for the depth above (-1 … 0 … 1).
+  const depth = () => { if (app.still) return; const w = Math.max(1, book.clientWidth), x = book.scrollLeft; for (const t of book.children) { const d = clamp((t.offsetLeft - x) / w, -1, 1); t.style.setProperty("--d", d.toFixed(3)); t.style.setProperty("--a", Math.abs(d).toFixed(3)); } };
+  book.addEventListener("scroll", depth, { passive: true });
+  book.addEventListener("scroll", () => { clearTimeout(marking); marking = setTimeout(() => { const was = at; mark(); if (at !== was) Haptics.tick(); }, 60); });
+  const goTo = (i, smooth = true) => { book.scrollTo({ left: i * book.clientWidth, behavior: smooth && !app.still ? "smooth" : "auto" }); if (app.still) mark(); };
+  strip.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) goTo(turns.findIndex((t) => t.thumb === b)); });
+  mark();
+
+  // ── What still needs a look ───────────────────────────────────────
+  // Photos the check has a question about, boxes with no words, places with no photo.
+  function todos() {
+    const out = [];
+    if (sealed || state.sent || !state.paid) return out;
+    for (const f of Quality.flagged()) out.push({ kind: "photo", slot: f.slot.id, page: f.slot.page });
+    const seen = new Set();
+    for (const t of turns) {
+      for (const s of t.page.photoSlots) if (!app.photo(state.layout[s.id])) out.push({ kind: "empty", slot: s.id, page: t.page.name });
+      for (const x of t.page.textSlots) {
+        const p = app.photo(state.layout[x.photo]); if (x.source || !p || seen.has(x.photo + x.role)) continue;
+        seen.add(x.photo + x.role);
+        if (!app.word(p, keyOf(x.role))) out.push({ kind: "words", slot: x.photo, page: t.page.name, key: keyOf(x.role) });
+      }
+    }
+    return out;
+  }
+  const count = (n, one, many) => (n === 1 ? one : `${n} ${many}`);
+  function todoBar() {
+    const bar = $("[data-todo]"), list = todos();
+    bar.classList.remove("checking");
+    const photos = list.filter((t) => t.kind === "photo").length, words = list.filter((t) => t.kind === "words").length, empty = list.filter((t) => t.kind === "empty").length;
+    const parts = [photos && count(photos, "1 photo needs a look", "photos need a look"), empty && count(empty, "1 place has no photo", "places have no photo"), words && count(words, "1 box has no words", "boxes have no words")].filter(Boolean);
+    bar.classList.toggle("ready", !parts.length);
+    $("[data-todo-text]").textContent = state.sent ? "Printed as you see it here." : sealed || !state.paid ? "Tap a photo to move it." : parts.length ? parts.join(" · ") : "Everything is ready to print.";
+    $("[data-show-me]").hidden = !parts.length;
+    turns.forEach((t) => t.thumb.classList.toggle("todo-here", list.some((x) => x.page === t.page.name)));
+    turns.forEach(badges);
+    return list;
+  }
+  // "Show me": the next thing that needs a look, starting from the page in front.
+  function showNext() {
+    const list = todos(); if (!list.length) return;
+    const order = turns.map((t) => t.page.name);
+    const next = list.find((x) => order.indexOf(x.page) >= at) || list[0];
+    goTo(order.indexOf(next.page));
+    app.later(app.still ? 30 : 420, () => (next.kind === "words" ? openWords(next.slot, next.key) : next.kind === "empty" ? fill(next.slot) : openPhoto(next.slot)));
+  }
+  $("[data-show-me]").addEventListener("click", () => { Haptics.tap(); showNext(); });
+
+  // The photo check. The first time the pages open after paying it runs
+  // along the strip, page by page, then says what it found.
+  (async () => {
+    const fresh = state.paid && !state.sent && !state.checked && !sealed;
+    if (fresh) { $("[data-todo]").classList.add("checking"); $("[data-todo-text]").textContent = "Checking your photos for print…"; }
+    for (const t of turns) {
+      if (fresh && !app.still) t.thumb.classList.add("scan");
+      for (const s of t.page.photoSlots) { const p = app.photo(state.layout[s.id]); if (p) await Quality.measure(p); }
+      if (fresh && !app.still) { await wait(55); t.thumb.classList.remove("scan"); }
+    }
+    if (fresh) state.checked = true;
+    app.save();
+    const found = todoBar();
+    if (fresh && !app.still) (found.some((x) => x.kind === "photo") ? Haptics.thud : Haptics.success)();
+  })();
+
+  // ── The bar at the bottom follows where the customer is ───────────
+  (function bar() {
+    const main = $("[data-main]"), under = $("[data-under]"), pill = $("[data-pill]");
+    if (state.sent) { main.hidden = true; under.textContent = "This issue has gone to print. It can’t be changed now."; pill.textContent = "At the printer"; pill.classList.add("done"); }
+    else if (state.paid) { main.textContent = "Send to print"; under.textContent = `Prints as soon as you send it. Changes close ${MONTH.closesShort}.`; }
+    else { main.textContent = "Order this issue"; under.textContent = sealed ? `The other ${app.wrapped()} pages open up once you order.` : "Printing and shipping included."; }
+  })();
+  // Who it's for: asked once, the first time they go to send. The answer
+  // lands on the cover in front of them, and then the send sheet opens.
+  const who = $("#who");
+  function answer(name) {
+    state.dedication = name; state.askedFor = true; app.save(); Haptics.tap(); app.closeSheet();
+    const named = (t) => t.page.textSlots.some((x) => x.source === "for" || x.source === "name");
+    turns.forEach((t) => { if (named(t)) { drawTurn(t); t.turn.querySelector(".mag-page").classList.add("flash"); } });
+    goTo(Math.max(0, turns.findIndex(named)));
+    app.later(app.still ? 0 : 1100, toSend);
+  }
+  let mine = false;
+  const askName = (forMe) => { mine = forMe; who.querySelector("[data-ask]").hidden = true; who.querySelector("[data-name]").hidden = false; const f = who.querySelector("input"); f.placeholder = forMe ? "Your name" : "Their name"; f.focus(); };
+  who?.querySelector("[data-me]").addEventListener("click", () => (state.name ? answer("") : askName(true)));
+  who?.querySelector("[data-other]").addEventListener("click", () => askName(false));
+  who?.querySelector("[data-save]").addEventListener("click", () => { const v = who.querySelector("input").value.trim(); if (!v) return; if (mine) { state.name = v; answer(""); } else answer(v); });
+  who?.querySelector("input").addEventListener("keydown", (e) => { if (e.key === "Enter") who.querySelector("[data-save]").click(); });
+
+  $("[data-main]").addEventListener("click", () => {
+    if (!state.paid) return app.go(app.flow.indexOf("paywall") > app.flow.indexOf("edit") ? "next" : "paywall");
+    if (who && !state.askedFor) return app.sheet("#who");
+    toSend();
+  });
+  function toSend() {
+    const list = todos(), photos = list.filter((t) => t.kind === "photo").length, blank = list.filter((t) => t.kind === "words").length, warn = $("[data-send-warn]");
+    warn.hidden = !list.length; $("[data-look]").hidden = !list.length; $("[data-fill-words]").hidden = !blank;
+    warn.textContent = [photos ? count(photos, "One photo may not print well.", "photos may not print well.") : "", blank ? count(blank, "One box for words is empty and will print blank.", "boxes for words are empty and will print blank.") : ""].filter(Boolean).join(" ");
+    app.sheet("#send");
+  }
+  $("[data-look]").addEventListener("click", () => { app.closeSheet(); showNext(); });
+  $("[data-send]").addEventListener("click", async () => {
+    Haptics.success(); app.closeSheet();
+    if (!app.still) await gather();
+    app.go(app.flow.includes("sent") ? "sent" : "next", "fade");
+  });
+  $("[data-ai-all]").addEventListener("click", () => { app.closeSheet(); state.afterWriting = "edit"; app.save(); app.go("building", "fade"); });
+
+  // ── The photo tools ───────────────────────────────────────────────
+  let slot = null, draft = null, box = null, inFrame = null, lastLevel = null, atEdge = false;
+  const stage = $("[data-stage]");
+  const onPage = (id) => book.querySelector(`.turn .mag-photo[data-slot="${id}"]`);
+  const inEditor = () => stage.querySelector(".mag-photo.active");
+
+  function openPhoto(id) {
+    if (state.sent) return app.toast("This issue has gone to print");
+    slot = slots.find((s) => s.id === id);
+    const p = app.photo(state.layout[id]);
+    if (!p) return fill(id);
+    draft = { zoom: 1, ...p }; lastLevel = null;
+    app.sheet("#photo");
+    stageDraw();
+    zoomIn();
+  }
+  // The real page, drawn into the window and placed so this photo's box sits in the middle with room around it.
+  function stageDraw() {
+    stage.innerHTML = "";
+    const page = Magazine.pageNamed(slot.page), issue = app.issue();
+    issue.photos[slot.id] = app.display(draft);
+    const el = Magazine.draw(page, issue, { show: "all" });
+    const sw = stage.clientWidth, sh = stage.clientHeight, f = slot.frame;
+    const t = Math.abs(slot.rotation) * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
+    const fw = f.w, fh = f.h / slot.sheetRatio;
+    const W = Math.min(0.8 * sw / (fw * c + fh * s), 0.8 * sh / (fw * s + fh * c)), H = W / slot.sheetRatio;
+    el.style.width = W + "px"; el.style.left = sw / 2 - (f.x + f.w / 2) * W + "px"; el.style.top = sh / 2 - (f.y + f.h / 2) * H + "px";
+    stage.appendChild(el);
+    box = { w: f.w * W, h: f.h * H };
+    const photoBox = el.querySelector(`.mag-photo[data-slot="${slot.id}"]`);
+    photoBox.classList.add("active"); inFrame = photoBox.querySelector("img");
+    const marker = document.createElement("div"); marker.className = "marker";
+    Object.assign(marker.style, { left: photoBox.style.left, top: photoBox.style.top, width: photoBox.style.width, height: photoBox.style.height, transform: photoBox.style.transform });
+    el.querySelector(".mag-sheet").appendChild(marker);
+    stage.classList.toggle("round", Boolean(slot.mask) && Math.abs(slot.aspect - 1) < 0.05);
+    setTimeout(() => Magazine.fit(el), 30);
+    paint();
+  }
+  // Shows the photo where the draft says it is, how it will print, and what can be done about it.
+  function paint() {
+    if (inFrame) Object.assign(inFrame.style, Magazine.crop(draft, slot.aspect, 1));
+    $("[data-zoom]").value = draft.zoom || 1;
+    const v = Quality.verdict(draft, slot), meter = $("[data-meter]"), ask = v.issues.length > 0 && draft.kept !== slot.id;
+    meter.className = "meter " + v.level; meter.querySelector("span").textContent = v.label;
+    if (lastLevel && lastLevel !== v.level) Haptics.tick();
+    lastLevel = v.level;
+    $("[data-issue]").hidden = !ask; $("[data-hint]").hidden = ask;
+    if (ask) {
+      const warn = $("[data-warn]"); warn.className = "t-caption warn " + v.level; warn.textContent = v.issues.map((i) => `${i.title}. ${i.detail}`).join(" ");
+      $("[data-move]").hidden = !(v.issues[0].kind === "small" && (draft.zoom || 1) <= 1.05 && draft.id === state.layout[slot.id] && Quality.smallerSpot(slot.id));
+    }
+  }
+  function move(dx, dy) {
+    const t = -slot.rotation * Math.PI / 180;
+    const lx = dx * Math.cos(t) + dy * Math.sin(t), ly = -dx * Math.sin(t) + dy * Math.cos(t);
+    const c = Magazine.cropBox(draft, slot.aspect, 1);
+    const x = clamp(c.x + lx / box.w, 1 - c.w, 0), y = clamp(c.y + ly / box.h, 1 - c.h, 0);
+    // Felt: the photo meeting its own edge, once each time it gets there.
+    const stopped = (lx && x !== c.x + lx / box.w && c.w > 1.001) || (ly && y !== c.y + ly / box.h && c.h > 1.001);
+    if (stopped && !atEdge) Haptics.tick();
+    atEdge = Boolean(stopped);
+    draft.fx = (0.5 - x) / c.w; draft.fy = (0.5 - y) / c.h;
+    paint();
+  }
+  function zoomTo(z) {
+    draft.zoom = clamp(z, 1, 3);
+    const c = Magazine.cropBox(draft, slot.aspect, 1);
+    draft.fx = (0.5 - c.x) / c.w; draft.fy = (0.5 - c.y) / c.h;
+    paint();
+  }
+  const fingers = new Map(); let pinch = null;
+  const scale = () => stage.getBoundingClientRect().width / stage.offsetWidth || 1;
+  const apart = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  stage.addEventListener("pointerdown", (e) => { try { stage.setPointerCapture(e.pointerId); } catch (_) {} fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (fingers.size === 2) pinch = { d: apart(), zoom: draft.zoom || 1 }; });
+  stage.addEventListener("pointermove", (e) => {
+    const f = fingers.get(e.pointerId); if (!f || !draft) return;
+    const dx = (e.clientX - f.x) / scale(), dy = (e.clientY - f.y) / scale();
+    f.x = e.clientX; f.y = e.clientY;
+    if (fingers.size === 2 && pinch) { zoomTo(pinch.zoom * apart() / pinch.d); move(dx / 2, dy / 2); } else move(dx, dy);
+  });
+  const lift = (e) => { fingers.delete(e.pointerId); pinch = null; };
+  stage.addEventListener("pointerup", lift); stage.addEventListener("pointercancel", lift);
+  stage.addEventListener("wheel", (e) => { e.preventDefault(); zoomTo((draft.zoom || 1) * Math.exp(-e.deltaY * 0.003)); }, { passive: false });
+  $("[data-zoom]").addEventListener("input", (e) => zoomTo(Number(e.target.value)));
+  $("[data-reset]").addEventListener("click", () => { draft.fx = 0.5; draft.fy = 0.5; draft.zoom = 1; paint(); });
+
+  // Replacing: straight to the camera roll. The old photo is let go; there are no spares.
+  $("[data-replace]").addEventListener("click", async () => {
+    const got = await app.pickPhotos({ max: 1, replace: false }); if (!got[0]) return;
+    await Quality.measure(got[0]);
+    draft = { ...got[0], zoom: 1, fx: 0.5, fy: 0.5 };
+    stageDraw(); Haptics.tap();
+  });
+  // Settling what the check asked: keep it, or trade places with a photo in a smaller spot.
+  $("[data-keep]").addEventListener("click", () => { draft.kept = slot.id; paint(); Haptics.tap(); });
+  $("[data-move]").addEventListener("click", () => {
+    const to = Quality.smallerSpot(slot.id); if (!to) return;
+    const mine = state.layout[slot.id], other = state.layout[to.id];
+    state.layout[to.id] = mine; state.layout[slot.id] = other; app.save();
+    const from = slot.id; slot = null; app.closeSheet(); Haptics.success();
+    redraw(from); redraw(to.id); todoBar();
+    app.toast(`Moved to ${Quality.where(to).toLowerCase()}, where it prints sharp`);
+  });
+  $("[data-done]").addEventListener("click", () => {
+    const i = state.photos.findIndex((p) => p.id === draft.id);
+    if (i >= 0) state.photos[i] = draft; else state.photos.push(draft);
+    if (state.layout[slot.id] !== draft.id) app.replacePhoto(slot.id, draft);
+    app.save(); Haptics.tap();
+    redraw(slot.id); todoBar();
+    app.closeSheet();
+  });
+  async function fill(id) {
+    const got = await app.pickPhotos({ max: 1, replace: false }); if (!got[0]) return;
+    await Quality.measure(got[0]);
+    state.layout[id] = got[0].id; app.save();
+    redraw(id); todoBar();
+  }
+
+  // ── The words ─────────────────────────────────────────────────────
+  let wSlot = null, wDraft = null;
+  const left = (key) => { const f = $(`[data-field="${key}"]`); $(`[data-left="${key}"]`).textContent = `${f.maxLength - f.value.length} left`; };
+  function wordsUi() {
+    let gap = false;
+    for (const key of ["caption", "note"]) {
+      const block = $(key === "caption" ? "[data-caption]" : "[data-note]"), text = app.word(wDraft, key), mine = wDraft.own && wDraft.own[key] !== undefined;
+      $(`[data-written="${key}"]`).hidden = !text || mine;
+      if (!block.hidden && !text) gap = true;
+    }
+    $("[data-ai-one]").hidden = !gap || !state.paid;
+  }
+  function openWords(id, key) {
+    if (state.sent) return app.toast("This issue has gone to print");
+    const p = app.photo(state.layout[id]); if (!p) return;
+    wSlot = id; wDraft = { ...p, own: { ...(p.own || {}) } };
+    const texts = Magazine.textSlotsFor(id);
+    $("[data-which-photo]").src = p.src;
+    $("[data-which]").textContent = labelOf(Magazine.pageNamed(texts[0].page)).replace(/ of 32$/, "");
+    for (const [role, k] of [["caption", "caption"], ["description", "note"]]) {
+      const t = texts.find((x) => x.role === role), block = $(k === "caption" ? "[data-caption]" : "[data-note]"), field = $(`[data-field="${k}"]`);
+      block.hidden = !t; if (!t) continue;
+      field.maxLength = t.max || 400; field.value = app.word(wDraft, k); left(k);
+    }
+    wordsUi();
+    app.sheet("#words");
+    if (key && !app.still) app.later(450, () => $(`[data-field="${key}"]`).focus());
+  }
+  // What they type is theirs: it is kept apart from the writer's words and always wins.
+  screen.querySelectorAll("[data-field]").forEach((f) => f.addEventListener("input", () => { wDraft.own[f.dataset.field] = f.value; wordsUi(); left(f.dataset.field); }));
+  $("[data-ai-one]").addEventListener("click", () => {
+    wDraft.ai = true; wDraft.own = {};
+    for (const k of ["caption", "note"]) { $(`[data-field="${k}"]`).value = app.word(wDraft, k); left(k); }
+    wordsUi(); Haptics.success();
+  });
+  $("[data-words-done]").addEventListener("click", () => {
+    const i = state.photos.findIndex((p) => p.id === wDraft.id); if (i >= 0) state.photos[i] = wDraft;
+    app.save(); app.closeSheet(); Haptics.tap();
+    redraw(wSlot); todoBar();
+  });
+
+  // Tapping the page: a photo opens the photo tools, words open the words.
+  book.addEventListener("click", (e) => {
+    const photo = e.target.closest(".mag-photo"), text = e.target.closest(".mag-text");
+    if (!photo && !text) return;
+    Haptics.tap();
+    if (photo) openPhoto(Number(photo.dataset.slot));
+    else if (!text.dataset.source) openWords(Number(text.dataset.photo), keyOf(text.dataset.role));
+  });
+
+  // ── Things that fly ───────────────────────────────────────────────
+  function placeOf(el, from) {
+    const r = el.getBoundingClientRect(), o = from.getBoundingClientRect(), k = shrunk();
+    return { x: (r.left + r.width / 2 - o.left) / k, y: (r.top + r.height / 2 - o.top) / k, w: el.offsetWidth, h: el.offsetHeight };
+  }
+  // A photo flying between its place on the page and the photo tools.
+  function flyPhoto(photo, from, to) {
+    const round = Boolean(slot.mask) && Math.abs(slot.aspect - 1) < 0.05, turn = -slot.rotation, ms = 440;
+    const f = document.createElement("div"); f.className = "photo-fly" + (round ? " round" : "");
+    const img = document.createElement("img"); img.src = photo.src; Object.assign(img.style, Magazine.crop(photo, slot.aspect, 1)); f.appendChild(img);
+    const place = (p) => ({ left: p.x - p.w / 2 + "px", top: p.y - p.h / 2 + "px", width: p.w + "px", height: p.h + "px", transform: `rotate(${turn}deg)` });
+    Object.assign(f.style, place(from)); screen.appendChild(f);
+    f.animate([place(from), place(to)], { duration: ms, easing: "cubic-bezier(.3,.75,.2,1)", fill: "forwards" });
+    return new Promise((r) => setTimeout(() => { f.remove(); r(); }, ms));
+  }
+  function zoomIn() {
+    const page = onPage(slot.id), target = inEditor(), sheetEl = $("#photo");
+    if (app.still || !page || !target) return;
+    const from = placeOf(page, screen), within = placeOf(target, sheetEl);
+    const to = { ...within, x: sheetEl.offsetLeft + within.x, y: sheetEl.offsetTop + within.y };
+    const there = page.querySelector("img"), hereImg = inFrame;
+    if (there) there.style.visibility = "hidden"; if (hereImg) hereImg.style.visibility = "hidden";
+    flyPhoto(draft, from, to).then(() => { if (hereImg) hereImg.style.visibility = ""; if (there) there.style.visibility = ""; });
+  }
+  // Back out when the sheet closes (done or cancelled): to its place on the page, as it now is.
+  $("#photo").addEventListener("closed", () => {
+    if (app.still || !slot || app.screen !== "edit") return;
+    const target = inEditor(), page = onPage(slot.id), photo = app.photo(state.layout[slot.id]);
+    if (!target || !page || !photo) return;
+    const from = placeOf(target, screen), to = placeOf(page, screen), there = page.querySelector("img");
+    if (there) there.style.visibility = "hidden"; if (inFrame) inFrame.style.visibility = "hidden";
+    flyPhoto(photo, from, to).then(() => { if (there) there.style.visibility = ""; });
+  });
+
+  // Sending: the page in front lifts off, the rest of the book comes in from
+  // the edges, they square up into one stack, and it drops away to the press.
+  async function gather() {
+    const veil = document.createElement("div"); veil.className = "gather";
+    veil.innerHTML = `<div class="kicker">Gathering your pages</div>`;
+    screen.appendChild(veil);
+    const s = screen.getBoundingClientRect(), k = shrunk(), SW = screen.offsetWidth, SH = screen.offsetHeight;
+    const W = 136, H = W / 0.777, cx = SW / 2, cy = SH * 0.4, flying = [];
+    const front = book.children[at]?.querySelector(".mag-page");
+    if (front) { const r = front.getBoundingClientRect(), copy = front.cloneNode(true); copy.className = "mag-page"; copy.style.width = "100%"; flying.push({ el: copy, x: (r.left - s.left) / k, y: (r.top - s.top) / k, w: front.offsetWidth }); }
+    const issue = app.issue();
+    Magazine.leaves().filter((_, i) => i % 3 === 1).slice(0, 11).forEach((leaf, i) => {
+      const side = i % 4, along = 0.12 + ((i * 37) % 76) / 100;
+      const from = side === 0 ? { x: -W - 30, y: SH * along } : side === 1 ? { x: SW + 30, y: SH * along } : side === 2 ? { x: SW * along, y: -H - 30 } : { x: SW * along, y: SH + 30 };
+      flying.push({ el: Magazine.drawLeaf(leaf, issue), ...from, w: W });
+    });
+    flying.forEach((f, i) => {
+      const wrap = document.createElement("div"); wrap.className = "gather-page"; f.el.style.width = "100%"; wrap.appendChild(f.el);
+      f.turn = (Parts.seeded("gather" + i)() - 0.5) * 30;
+      const start = { left: f.x + "px", top: f.y + "px", width: f.w + "px", transform: "rotate(0deg)" };
+      const end = { left: cx - W / 2 + "px", top: cy - H / 2 + "px", width: W + "px", transform: `rotate(${f.turn}deg)` };
+      Object.assign(wrap.style, start); wrap.style.zIndex = 200 - i;
+      veil.appendChild(wrap);
+      wrap.animate([start, end], { duration: 600, delay: i * 50, easing: "cubic-bezier(.3,.75,.2,1)", fill: "both" });
+      app.later(600 + i * 50, Haptics.tick);
+      f.wrap = wrap;
+    });
+    await wait(30); veil.classList.add("on");
+    await wait(600 + flying.length * 50 + 60);
+    flying.forEach((f) => f.wrap.animate([{ transform: `rotate(${f.turn}deg)` }, { transform: "rotate(0deg)" }], { duration: 260, easing: "cubic-bezier(.2,.9,.25,1.05)", fill: "forwards" }));
+    Haptics.thud();
+    await wait(340);
+    flying.forEach((f) => f.wrap.animate([{ transform: "rotate(0deg) scale(1)", opacity: 1 }, { transform: "translateY(-70px) scale(.45)", opacity: 0 }], { duration: 360, easing: "ease-in", fill: "forwards" }));
+    await wait(240);
+  }
+</script>

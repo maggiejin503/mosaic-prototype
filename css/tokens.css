@@ -1,0 +1,68 @@
+/* The design tokens: colours, type, spacing.
+   These mirror the app's Theme.swift, Palette.swift and Typography.swift,
+   so a change tried here can be carried back to the app by name. */
+
+@font-face { font-family: "Inter"; font-weight: 300; src: url("../assets/fonts/Inter-Light.ttf"); font-display: block; }
+@font-face { font-family: "Inter"; font-weight: 400; src: url("../assets/fonts/Inter-Regular.ttf"); font-display: block; }
+@font-face { font-family: "Inter"; font-weight: 400; font-style: italic; src: url("../assets/fonts/Inter-Italic.ttf"); font-display: block; }
+@font-face { font-family: "Inter"; font-weight: 500; src: url("../assets/fonts/Inter-Medium.ttf"); font-display: block; }
+@font-face { font-family: "Inter"; font-weight: 600; src: url("../assets/fonts/Inter-SemiBold.ttf"); font-display: block; }
+@font-face { font-family: "Inter"; font-weight: 700; src: url("../assets/fonts/Inter-Bold.ttf"); font-display: block; }
+@font-face { font-family: "Instrument Serif"; font-weight: 400; src: url("../assets/fonts/InstrumentSerif-Regular.ttf"); font-display: block; }
+@font-face { font-family: "Instrument Serif"; font-weight: 400; font-style: italic; src: url("../assets/fonts/InstrumentSerif-Italic.ttf"); font-display: block; }
+@font-face { font-family: "Kefir"; font-weight: 600; src: url("../assets/fonts/kefir-demi-bold.otf"); font-display: block; }
+/* Faces the November magazine pages are set in. */
+@font-face { font-family: "Covered By Your Grace"; src: url("../assets/fonts/CoveredByYourGrace.ttf"); }
+@font-face { font-family: "Jacquarda Bastarda 9"; src: url("../assets/fonts/JacquardaBastarda9-Regular.ttf"); }
+@font-face { font-family: "Inria Serif"; src: url("../assets/fonts/InriaSerif-Regular.ttf"); }
+
+:root {
+  /* Ground and ink (Theme.swift) */
+  --paper: #ffffff;
+  --ink: #121212;
+  --muted: #707073;
+  --rule: #e3e3e6;
+  --wash: #f5f5f6;          /* a quiet fill for fields and cards */
+
+  /* The few colours that mean something */
+  --gold: #fca81f;          /* onboarding buttons */
+  --red: #ed3829;           /* still to do */
+  --green: #299e5c;         /* done */
+  --error: #bf261a;
+  --navy: #0f1a33;
+
+  /* Each issue's own colour (Palette.swift accents) */
+  --vermilion: #c73326;
+  --orange: #e3731c;
+  --blue: #1c386b;
+  --moss: #788754;
+  --amber: #dea638;
+  --deep-red: #871f1a;
+  --issue: var(--vermilion); /* this month's */
+
+  /* Faces */
+  --sans: "Inter", -apple-system, system-ui, sans-serif;
+  --serif: "Instrument Serif", Georgia, serif;
+  --masthead: "Kefir", "Inter", sans-serif;
+
+  /* Spacing and shape */
+  --gutter: 24px;
+  --radius: 14px;
+  --sheet-radius: 28px;
+  --spring: cubic-bezier(.2, .9, .25, 1.05);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* The six type roles (Typography.swift). Use the class, not a raw size. */
+.t-label   { font: 500 12px/15px var(--sans); letter-spacing: 1.7px; text-transform: uppercase; }
+.t-display { font: 700 34px/37px var(--sans); letter-spacing: -0.9px; }
+.t-title   { font: 600 20px/25px var(--sans); letter-spacing: -0.4px; }
+.t-lead    { font: 400 17px/26px var(--sans); letter-spacing: -0.1px; }
+.t-body    { font: 400 15px/22px var(--sans); }
+.t-caption { font: 400 13px/18px var(--sans); }
+/* The italic serif of the home greeting ("Hi Maggie,") and the paywall headline. */
+.t-voice   { font: italic 400 30px/32px var(--serif); letter-spacing: -0.2px; }
+.t-wordmark { font: 600 26px/1 var(--masthead); letter-spacing: -0.5px; }
+
+.muted { color: var(--muted); }
+.center { text-align: center; }

@@ -1,0 +1,135 @@
+<!-- Choosing the cover, straight after choosing the photos for inside. The
+     cover is its own photo, picked from the camera roll: not one of the
+     ones already chosen. The real cover sits in the middle with the
+     masthead on it and an empty frame; "Choose from camera roll" fills it.
+     The photo can be dragged to move it under the masthead, or changed for
+     another. Then on to the magazine being made. -->
+<section class="screen s-cover" data-enter="fade">
+  <div class="kicker top">{{monthTitle}}</div>
+  <h1 class="h-print">Now, your cover</h1>
+  <p class="t-body muted say" data-say></p>
+
+  <div class="room grow"><i class="aura" data-aura></i><div class="front" data-front></div></div>
+
+  <div class="foot">
+    <button class="btn" data-choose></button>
+    <button class="btn" data-make hidden>Make my magazine</button>
+    <div class="links">
+      <button class="link" data-again hidden>Choose a different photo</button>
+      <button class="link" data-sample-cover hidden>Use a sample cover (prototype only)</button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .s-cover { align-items: center; text-align: center; }
+  .s-cover .top { margin-top: 24px; }
+  .s-cover h1 { margin-top: 12px; font-size: 36px; line-height: 38px; }
+  .s-cover .say { margin-top: 8px; min-height: 22px; }
+  .s-cover .room { position: relative; isolation: isolate; align-self: stretch; display: grid; place-items: center; min-height: 0; padding: 20px 0 16px; perspective: 1100px; }
+  /* The chosen photo's own colours, blooming softly behind the cover */
+  .s-cover .aura { position: absolute; z-index: -1; left: 50%; top: 50%; width: 92%; height: 92%; translate: -50% -50%; border-radius: 50%;
+    background: radial-gradient(circle at 26% 28%, var(--c1, transparent), transparent 60%), radial-gradient(circle at 76% 58%, var(--c2, transparent), transparent 60%), radial-gradient(circle at 36% 88%, var(--c3, transparent), transparent 55%);
+    filter: blur(38px); opacity: 0; scale: .6; transition: opacity 1.1s ease, scale 1.4s var(--ease); pointer-events: none; }
+  .s-cover .aura.on { opacity: .5; scale: 1; animation: aura-breathe 7s ease-in-out infinite alternate; }
+  @keyframes aura-breathe { to { scale: 1.1; rotate: 25deg; opacity: .4; } }
+  /* Once chosen, the cover sways very slowly, and a band of light crosses it as it turns */
+  .s-cover .front.has { animation: cover-sway 6s ease-in-out infinite alternate; }
+  .s-cover .front.has.held { animation-play-state: paused; }
+  .s-cover .front.has.resting, .s-cover .front.has.resting::before { animation: none; }
+  .s-cover .front.has.resting::before { opacity: 0; transition: opacity .2s; }
+  @keyframes cover-sway { from { rotate: y -7deg; } to { rotate: y 7deg; } }
+  .s-cover .front.has::before { content: ""; position: absolute; inset: 0; z-index: 9999; pointer-events: none; mix-blend-mode: soft-light;
+    background: linear-gradient(105deg, rgba(255,255,255,0) 32%, rgba(255,255,255,.55) 50%, rgba(255,255,255,0) 68%) 100% 0 / 280% 100% no-repeat; animation: cover-light 6s ease-in-out infinite alternate; }
+  @keyframes cover-light { to { background-position: 0 0; } }
+  .s-cover .front { position: relative; height: 100%; max-height: 380px; aspect-ratio: 0.772; box-shadow: 0 14px 34px rgba(0,0,0,.18); touch-action: none; transition: transform .35s var(--spring); }
+  .s-cover .front.has { cursor: grab; }
+  .s-cover .front.has:active { cursor: grabbing; }
+  .s-cover .front * { pointer-events: none; }
+  /* Before a photo is chosen: an empty frame under the masthead, asking for one */
+  .s-cover .front:not(.has) { cursor: pointer; }
+  .s-cover .front:not(.has) .mag-photo { background: #cdcdd2; }
+  .s-cover .front:not(.has)::after { content: "+"; position: absolute; left: 50%; top: 56%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.14); font: 300 30px/52px var(--sans); color: var(--ink); z-index: 9999; animation: ask 2.4s ease-in-out infinite; }
+  @keyframes ask { 50% { transform: scale(1.1); } }
+  /* A new photo arrives with a turn of the cover */
+  .s-cover .front.turning { animation: cover-turn .55s var(--ease), cover-sway 6s ease-in-out .55s infinite alternate; }
+  @keyframes cover-turn { 0% { transform: perspective(900px) rotateY(0); } 45% { transform: perspective(900px) rotateY(-80deg); } 55% { transform: perspective(900px) rotateY(80deg); } 100% { transform: perspective(900px) rotateY(0); } }
+  .s-cover .foot { align-self: stretch; display: grid; gap: 6px; justify-items: center; }
+  .s-cover .links { display: flex; gap: 18px; justify-content: center; min-height: 34px; }
+  .s-cover [hidden] { display: none !important; }
+</style>
+
+<script>
+  app.ensureIssue();
+  const $ = (q) => screen.querySelector(q), state = app.state;
+  const front = $("[data-front]");
+  const slot = Magazine.slots().find((s) => s.id === -1);
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+  // The cover as it stands: the real design, with their photo or an empty frame.
+  function draw() {
+    const has = Boolean(app.coverPhoto());
+    front.replaceChildren(Magazine.draw(Magazine.pages()[0], app.issue()));
+    front.classList.toggle("has", has);
+    setTimeout(() => Magazine.fit(front), 30);
+    // Only offer dragging when the photo is a different shape from the cover, so there is somewhere for it to go.
+    const c = has ? Magazine.cropBox(app.coverPhoto(), slot.aspect, 1) : null, room = c && (c.w > 1.04 || c.h > 1.04);
+    $("[data-say]").textContent = !has ? "One more photo, from your camera roll." : room ? "Drag the photo to move it." : "";      // nothing to add once the cover is chosen and fits
+    $("[data-choose]").hidden = has; $("[data-choose]").textContent = "Choose from camera roll";
+    $("[data-make]").hidden = !has; $("[data-again]").hidden = !has;
+    $("[data-sample-cover]").hidden = has || state.source !== "sample";
+    const aura = $("[data-aura]");
+    if (has) Parts.palette(app.coverPhoto().src).then((p) => p.main.forEach((c, i) => aura.style.setProperty("--c" + (i + 1), c)));
+    aura.classList.toggle("on", has);
+  }
+
+  // Choosing: the camera roll, one photo. It turns onto the cover.
+  function put(photo) {
+    app.setCover(photo); Haptics.thud();
+    if (app.still) return draw();
+    front.classList.remove("turning"); void front.offsetWidth; front.classList.add("turning");
+    app.later(260, draw);          // the photo arrives as the cover is edge-on
+  }
+  async function choose() {
+    const got = await app.pickPhotos({ max: 1, replace: false });
+    if (got[0]) put(got[0]);
+  }
+  $("[data-choose]").addEventListener("click", choose);
+  $("[data-again]").addEventListener("click", choose);
+  $("[data-sample-cover]").addEventListener("click", () => put(structuredClone(SAMPLE_COVER)));
+  front.addEventListener("click", () => { if (!app.coverPhoto()) choose(); });
+  draw();
+  // The cover glides on to the next screen, where the magazine is made around it.
+  // (The earlier making plays over a blank sheet, so there it doesn't.)
+  const coveredOver = app.opt("making") === "pages" && app.opt("assembly") !== "off" && (app.opt("assembly") === "always" || !state.assembled);
+  if (!coveredOver) front.dataset.travel = "cover";
+
+  // Dragging the photo on the cover moves it within its frame.
+  let last = null;
+  front.addEventListener("pointerdown", (e) => { if (!app.coverPhoto()) return; try { front.setPointerCapture(e.pointerId); } catch (_) {} last = { x: e.clientX, y: e.clientY }; front.classList.add("held"); });
+  front.addEventListener("pointermove", (e) => {
+    if (!last) return;
+    const photo = app.coverPhoto(), box = front.querySelector('.mag-photo[data-slot="-1"]'), img = box && box.querySelector("img"); if (!photo || !img) return;
+    const k = front.getBoundingClientRect().width / front.offsetWidth || 1, dx = (e.clientX - last.x) / k, dy = (e.clientY - last.y) / k;
+    last = { x: e.clientX, y: e.clientY };
+    const c = Magazine.cropBox(photo, slot.aspect, 1);
+    const x = clamp(c.x + dx / box.offsetWidth, 1 - c.w, 0), y = clamp(c.y + dy / box.offsetHeight, 1 - c.h, 0);
+    photo.fx = (0.5 - x) / c.w; photo.fy = (0.5 - y) / c.h;
+    Object.assign(img.style, Magazine.crop(photo, slot.aspect, 1));
+  });
+  const drop = () => { front.classList.remove("held"); if (last) { last = null; app.save(); } };
+  front.addEventListener("pointerup", drop); front.addEventListener("pointercancel", drop);
+
+  // On to the magazine being made.
+  // The cover first comes to rest, facing straight on (it has been swaying), so it sets off from exactly where it is seen.
+  let leaving = false;
+  $("[data-make]").addEventListener("click", () => {
+    if (!app.coverPhoto() || leaving) return;
+    if (app.still) return app.go("next", "fade");
+    leaving = true;
+    front.style.rotate = getComputedStyle(front).rotate;       // hold the angle it has reached
+    front.classList.add("resting"); void front.offsetWidth;
+    front.style.transition = "rotate .22s ease-out"; front.style.rotate = "y 0deg";
+    app.later(230, () => app.go("next", "fade"));
+  });
+</script>

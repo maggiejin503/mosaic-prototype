@@ -1,0 +1,355 @@
+/* Shared pieces every screen can use: the phone, buttons, fields, sheets,
+   the tab bar, and the magazine page. Screen-specific styles live in each
+   screen's own file, in its <style> block. */
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; }
+body { font: 400 15px/22px var(--sans); color: var(--ink); background: #ececee; -webkit-font-smoothing: antialiased; overflow: hidden; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+input, textarea { font: inherit; color: inherit; }
+img { display: block; }
+h1, h2, h3, p { margin: 0; }
+
+/* ───────── The workbench (desktop): screen list · phone · options ───────── */
+
+.bench { display: grid; grid-template-columns: 250px 1fr 290px; height: 100%; }
+.bench aside { background: #fff; overflow-y: auto; padding: 18px 16px 30px; font-size: 13px; line-height: 18px; }
+.bench aside.left { border-right: 1px solid var(--rule); }
+.bench aside.right { border-left: 1px solid var(--rule); }
+.bench h4 { font: 500 11px/14px var(--sans); letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); margin: 22px 0 8px; }
+.bench h4:first-child { margin-top: 0; }
+.bench .stage { display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+.bench select, .bench .seg { width: 100%; }
+.bench select { font: 500 13px var(--sans); padding: 8px 10px; border-radius: 9px; border: 1px solid var(--rule); background: #fff; }
+.bench .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+.bench .steps li { counter-increment: step; }
+.bench .steps button { display: flex; gap: 10px; width: 100%; text-align: left; padding: 7px 9px; border-radius: 8px; }
+.bench .steps button::before { content: counter(step); color: var(--muted); width: 16px; flex: none; font-variant-numeric: tabular-nums; }
+.bench .steps button:hover { background: var(--wash); }
+.bench .steps button.on { background: var(--ink); color: #fff; }
+.bench .steps button.on::before { color: #aaa; }
+.bench .steps .pay button:not(.on) { color: var(--error); font-weight: 600; }
+.bench .opt { margin-bottom: 14px; }
+.bench .opt > span { display: block; margin-bottom: 5px; font-weight: 500; }
+.bench .opt small { display: block; color: var(--muted); margin-top: 4px; font-size: 12px; line-height: 16px; }
+.seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.seg button { flex: 1 1 auto; padding: 6px 9px; border-radius: 8px; border: 1px solid var(--rule); font-size: 12px; white-space: nowrap; }
+.seg button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.bench .tool { display: block; width: 100%; padding: 8px 10px; margin-bottom: 6px; border-radius: 9px; border: 1px solid var(--rule); text-align: left; font-size: 13px; }
+.bench .tool:hover { background: var(--wash); }
+.bench .links a { display: block; color: var(--ink); padding: 3px 0; }
+.bench .note { color: var(--muted); font-size: 12px; line-height: 17px; }
+
+/* Above the phone: has the pretend customer paid? It decides what is hidden. */
+.paid-chip { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); padding: 6px 14px 6px 28px; border-radius: 999px; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.1); font: 500 12px/16px var(--sans); white-space: nowrap; z-index: 5; }
+.paid-chip::before { content: ""; position: absolute; left: 12px; top: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.paid-chip.yes { background: #fff6e0; }
+.paid-chip.yes::before { background: var(--gold); }
+body.on-device .paid-chip, body.bare .paid-chip { display: none; }
+
+/* Names a touch feedback as it fires, since a Mac can't be felt */
+.felt { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%) scale(.9); padding: 5px 12px 5px 26px; border-radius: 999px; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.12); font: 500 12px/16px var(--sans); color: var(--ink); opacity: 0; transition: opacity .35s, transform .35s; pointer-events: none; }
+.felt::before { content: ""; position: absolute; left: 10px; top: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.felt[data-kind="tap"]::before { background: var(--ink); }
+.felt[data-kind="thud"]::before { background: var(--red); box-shadow: 0 0 0 3px rgba(237,56,41,.25); }
+.felt[data-kind="success"]::before { background: var(--green); box-shadow: 0 0 0 3px rgba(41,158,92,.25); }
+.felt.on { opacity: 1; transform: translateX(-50%) scale(1); transition: none; }
+body.on-device .felt, body.bare .felt { display: none; }
+
+/* ───────── The phone ───────── */
+
+.phone { --safe-top: 59px; --safe-bottom: 34px; position: relative; width: 393px; height: 852px; flex: none;
+  background: var(--paper); border-radius: 55px; overflow: hidden;
+  box-shadow: 0 0 0 11px #111, 0 0 0 12.5px #3a3a3c, 0 40px 80px rgba(0,0,0,.28); transform-origin: center; }
+.phone .island { position: absolute; z-index: 90; top: 11px; left: 50%; width: 124px; height: 36px; margin-left: -62px; border-radius: 20px; background: #000; pointer-events: none; }
+.phone .status { position: absolute; z-index: 89; top: 0; left: 0; right: 0; height: 54px; padding: 19px 34px 0 52px; display: flex; justify-content: space-between; font: 600 16px/20px var(--sans); pointer-events: none; mix-blend-mode: difference; color: #fff; }
+.phone .status svg { height: 12px; margin-top: 4px; fill: currentColor; }
+.phone .home-bar { position: absolute; z-index: 90; bottom: 8px; left: 50%; width: 139px; height: 5px; margin-left: -69px; border-radius: 3px; background: #000; mix-blend-mode: difference; background: #fff; pointer-events: none; }
+
+/* On a real phone the page IS the phone: no frame, real safe areas. */
+body.on-device { background: var(--paper); }
+body.on-device .bench { display: block; }
+body.on-device .bench aside { display: none; }
+body.on-device .bench .stage { height: 100%; }
+body.on-device .phone { --safe-top: env(safe-area-inset-top, 20px); --safe-bottom: env(safe-area-inset-bottom, 0px); width: 100%; height: 100%; border-radius: 0; box-shadow: none; transform: none !important; }
+body.on-device .phone .island, body.on-device .phone .status, body.on-device .phone .home-bar { display: none; }
+/* The same, for one screen shown alone on the board. */
+body.bare { background: var(--paper); }
+body.bare .bench { display: block; }
+body.bare .bench aside { display: none; }
+body.bare .bench .stage { height: 100%; }
+body.bare .phone { border-radius: 0; box-shadow: none; transform: none !important; }
+
+/* ───────── Screens ───────── */
+
+.screens { position: absolute; inset: 0; }
+.screen { position: absolute; inset: 0; background: var(--paper); display: flex; flex-direction: column;
+  padding: var(--safe-top) 0 var(--safe-bottom); overflow: hidden; overflow: clip; }
+.screen.scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.screen .pad { padding-left: var(--gutter); padding-right: var(--gutter); }
+.screen .grow { flex: 1 1 auto; min-height: 0; }
+.screen .foot { flex: none; padding: 12px var(--gutter) 14px; }
+
+/* How a screen arrives */
+.screen.enter-push { animation: push-in .42s var(--ease) both; }
+.screen.leave-push { animation: push-out .42s var(--ease) both; }
+.screen.enter-pop  { animation: pop-in .42s var(--ease) both; }
+.screen.leave-pop  { animation: pop-out .42s var(--ease) both; z-index: 2; }
+.screen.enter-fade { animation: fade-in .45s ease both; }
+.screen.leave-fade { animation: fade-out .3s ease both; }
+.screen.enter-rise { animation: rise-in .5s var(--ease) both; z-index: 2; }
+.screen.leave-rise { animation: fade-out .5s ease both; }
+@keyframes push-in { from { transform: translateX(100%); } }
+@keyframes push-out { to { transform: translateX(-28%); opacity: .6; } }
+@keyframes pop-in { from { transform: translateX(-28%); opacity: .6; } }
+@keyframes pop-out { to { transform: translateX(100%); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes rise-in { from { transform: translateY(100%); } }
+
+/* ───────── Pieces ───────── */
+
+/* The pill button (PrimaryButtonStyle): flat ink, caps, tracked. */
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 16px 20px; border-radius: 999px;
+  background: var(--ink); color: #fff; font: 600 13px/16px var(--sans); letter-spacing: 1.4px; text-transform: uppercase; text-align: center;
+  transition: transform .2s var(--spring), opacity .2s; }
+.btn:active { transform: scale(.97); opacity: .9; }
+.btn.gold { background: var(--gold); color: var(--ink); }
+.btn.line { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1px rgba(18,18,18,.25); }
+.btn.compact { padding: 11px 16px; }
+.btn[disabled] { opacity: .35; pointer-events: none; }
+.btn.pay { text-transform: none; letter-spacing: -0.2px; font: 500 19px/22px var(--sans); padding: 14px 20px; }
+.link { font: 400 13px/18px var(--sans); color: var(--muted); text-decoration: underline; text-underline-offset: 3px; padding: 8px; }
+
+/* The bar at the top of a pushed screen */
+.nav { flex: none; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; }
+.nav .t { font: 600 15px/20px var(--sans); position: absolute; left: 50%; transform: translateX(-50%); }
+.nav button { min-width: 44px; height: 44px; display: grid; place-items: center; font-size: 15px; }
+.nav .back::before { content: ""; width: 10px; height: 10px; border-left: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg); margin-left: 6px; }
+
+/* Step dots for the onboarding */
+.dots { display: flex; gap: 6px; justify-content: center; }
+.dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--rule); }
+.dots i.on { background: var(--ink); }
+
+/* A colour-run progress bar (ColorRun) */
+.run { height: 5px; border-radius: 3px; background: rgba(18,18,18,.08); overflow: hidden; }
+.run i { display: block; height: 100%; width: 0; border-radius: 3px; background: linear-gradient(90deg, color-mix(in srgb, var(--issue) 50%, #fff), var(--issue)); transition: width .5s var(--ease); }
+
+.field { display: block; width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--rule); background: #fff; font: 400 16px/22px var(--sans); outline: none; }
+.field:focus { border-color: var(--ink); }
+.field::placeholder { color: #b1b1b4; }
+.fields { display: grid; gap: 10px; }
+.fields .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.rule { height: 1px; background: var(--rule); border: 0; margin: 0; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 0; border-bottom: 1px solid var(--rule); }
+.row:last-child { border-bottom: 0; }
+.chev::after { content: ""; display: inline-block; width: 7px; height: 7px; border-right: 1.5px solid var(--muted); border-top: 1.5px solid var(--muted); transform: rotate(45deg); }
+
+.pill { padding: 5px 10px; border-radius: 999px; background: rgba(18,18,18,.05); font: 500 12px/16px var(--sans); white-space: nowrap; }
+.pill.done { background: rgba(41,158,92,.12); color: var(--green); }
+.badge { display: inline-block; padding: 4px 9px; border-radius: 999px; background: var(--ink); color: #fff; font: 600 10px/12px var(--sans); letter-spacing: 1px; text-transform: uppercase; }
+.badge.gold { background: var(--gold); color: var(--ink); }
+.badge.green { background: var(--green); }
+
+/* Sheets rise over the current screen */
+.scrim { position: absolute; inset: 0; z-index: 60; background: rgba(0,0,0,.38); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.scrim.on { opacity: 1; pointer-events: auto; }
+.sheet { position: absolute; z-index: 61; left: 0; right: 0; bottom: 0; max-height: 92%; background: #fff; border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+  padding: 10px 0 calc(var(--safe-bottom) + 10px); transform: translateY(105%); transition: transform .45s var(--ease); display: flex; flex-direction: column; overflow: hidden; }
+.sheet:not(.on) { visibility: hidden; transition: transform .45s var(--ease), visibility 0s .45s; }
+.sheet.on { transform: none; }
+.sheet::before { content: ""; flex: none; width: 36px; height: 5px; border-radius: 3px; background: #d6d6d9; margin: 0 auto 12px; }
+.sheet .body { overflow-y: auto; padding: 4px var(--gutter) 6px; }
+.sheet.full { top: calc(var(--safe-top) + 6px); max-height: none; }
+
+/* The tab bar */
+.tabs { flex: none; display: flex; border-top: 1px solid var(--rule); padding: 8px 10px 2px; background: #fff; margin-bottom: calc(var(--safe-bottom) * -1 + 20px); padding-bottom: 6px; }
+.tabs button { flex: 1; display: grid; justify-items: center; gap: 3px; font: 500 10px/12px var(--sans); color: #a4a4a8; padding: 4px 0; }
+.tabs button.on { color: var(--ink); }
+.tabs svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* A brief message that floats up and goes */
+.toast { position: absolute; z-index: 80; left: 50%; bottom: calc(var(--safe-bottom) + 90px); transform: translate(-50%, 20px); padding: 10px 16px; border-radius: 999px; background: rgba(18,18,18,.92); color: #fff; font: 500 13px/18px var(--sans); opacity: 0; transition: .3s; pointer-events: none; white-space: nowrap; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* The small button on a real phone that opens the options */
+.gear { position: fixed; z-index: 99; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 6px); width: 30px; height: 30px; border-radius: 50%; background: rgba(18,18,18,.12); color: #fff; font-size: 15px; display: none; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+body.on-device .gear { display: block; }
+body.on-device.clean .gear { display: none; }
+.device-options { position: fixed; z-index: 100; inset: 0; background: #fff; overflow-y: auto; padding: calc(env(safe-area-inset-top, 0px) + 16px) 18px 40px; display: none; }
+.device-options.on { display: block; }
+.device-options h4 { font: 500 11px/14px var(--sans); letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); margin: 22px 0 8px; }
+.device-options .opt { margin-bottom: 14px; font-size: 14px; }
+.device-options .opt > span { display: block; margin-bottom: 6px; font-weight: 500; }
+.device-options .opt small { display: block; color: var(--muted); margin-top: 4px; font-size: 12px; line-height: 16px; }
+.device-options .tool, .device-options .steps button { display: block; width: 100%; padding: 11px 12px; margin-bottom: 6px; border-radius: 10px; border: 1px solid var(--rule); text-align: left; font-size: 14px; }
+.device-options .steps { list-style: none; margin: 0; padding: 0; }
+.device-options .steps button.on { background: var(--ink); color: #fff; }
+.device-options select { width: 100%; font: 500 15px var(--sans); padding: 10px; border-radius: 10px; border: 1px solid var(--rule); background: #fff; }
+
+/* ───────── The magazine page (drawn by js/magazine.js) ───────── */
+
+.mag-page { position: relative; overflow: hidden; background: #fff; width: 100%; isolation: isolate; /* its layers stack among themselves only */ }
+.mag-sheet { position: absolute; top: 0; height: 100%; container-type: size; }
+.mag-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; user-select: none; }
+.mag-photo { position: absolute; overflow: hidden; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.mag-photo img { position: absolute; max-width: none; user-select: none; }
+.mag-photo.empty { background: #ededef; }
+.mag-text { position: absolute; display: flex; flex-direction: column; overflow: visible; --k: 1;
+  font-size: calc(var(--size) * var(--k) * 1cqh); line-height: calc(var(--lead) * var(--k) * 1cqh); letter-spacing: calc(var(--track) * 1cqh);
+  white-space: pre-wrap; overflow-wrap: break-word; pointer-events: none; }
+.mag-text[data-fill] { justify-content: center !important; }
+/* Words not written yet: bars where the lines will be */
+.mag-text.pending { color: inherit; border-radius: 1px;
+  background: repeating-linear-gradient(to bottom, rgba(128,128,128,.28) 0, rgba(128,128,128,.28) calc(var(--size) * .52cqh), transparent calc(var(--size) * .52cqh), transparent calc(var(--lead) * 1cqh)); }
+.mag-text.pending[data-fill] { background: none; }
+.mag-text span { display: block; }
+/* A printed sheet lying on white: a hairline and a soft shadow. */
+.leaf { border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 .5px rgba(18,18,18,.1), 0 10px 26px rgba(0,0,0,.14); background: #fff; }
+/* A page the customer can't read yet */
+.locked .mag-sheet { filter: blur(7px) saturate(.9); transform: scale(1.04); }
+
+/* ───────── Shared pieces drawn by js/parts.js ───────── */
+
+/* A photo as a print in the pile */
+.pile { position: relative; }
+.print { position: absolute; left: 50%; top: 50%; width: 38%; aspect-ratio: 1 / 1.28; margin: 0; border: 2px solid #fff; border-radius: 6px; overflow: hidden; background: #eee;
+  box-shadow: 0 6px 16px rgba(0,0,0,.18); transform: translate(calc(-50% + var(--x) * 2.6), calc(-50% + var(--y) * 3.4)) rotate(var(--r));
+  animation: print-drop .7s var(--spring) backwards; }
+.print img { width: 100%; height: 100%; object-fit: cover; }
+@keyframes print-drop { from { opacity: 0; transform: translate(calc(-50% + var(--x) * 2.6), calc(-50% + var(--y) * 3.4 - 160px)) rotate(var(--r)) scale(1.25); } }
+
+/* The floating tab bar: a frosted capsule, three icons, no labels */
+.tabbar { position: absolute; z-index: 40; left: 28px; right: 28px; bottom: calc(var(--safe-bottom) + 4px); height: 56px; display: flex; align-items: center; justify-content: space-around;
+  border-radius: 999px; background: rgba(255,255,255,.72); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.8), 0 10px 30px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.08); }
+.tabbar button { width: 76px; height: 46px; border-radius: 999px; display: grid; place-items: center; color: rgba(18,18,18,.75); transition: .3s var(--spring); }
+.tabbar svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.tabbar button { position: relative; z-index: 1; }
+.tabbar button.on { color: #2973ed; }
+.tabbar button.on svg { animation: tab-pop .5s var(--spring); }
+@keyframes tab-pop { 0% { transform: scale(.7); } }
+/* The soft blue marker behind the tab they are on; it slides when they change tab */
+.tabbar .ind { position: absolute; left: 0; top: 5px; width: 76px; height: 46px; border-radius: 999px; opacity: 0; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(41,115,237,.22), rgba(41,115,237,0)); transition: transform .55s var(--spring), opacity .2s; }
+.tabbar .ind.set { opacity: 1; }
+/* Room at the bottom of a scrolling screen so the bar doesn't cover the end */
+.under-tabs { height: 84px; flex: none; }
+
+/* The yellow highlighter swipe behind a word */
+.hl { position: relative; white-space: nowrap; z-index: 0; }
+.hl::before { content: ""; position: absolute; z-index: -1; left: -5px; right: -5px; top: 12%; bottom: 4%; background: #ffd84a; opacity: .9; transform: rotate(-2.2deg);
+  border-radius: 40% 12% 46% 10% / 30% 60% 34% 70%; }
+
+/* "Tap to continue →" at the foot of a page that is itself the button */
+.tap-on { flex: none; text-align: center; padding: 14px 0 18px; font: 500 14px/20px var(--sans); transition: opacity .3s; }
+.tap-on.wait { opacity: .35; }
+
+/* The drifting colour behind a quiet screen */
+.breathing { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.breathing i { position: absolute; width: 60%; aspect-ratio: 1; border-radius: 50%; filter: blur(60px); opacity: .2; animation: drift 14s ease-in-out infinite alternate; }
+.breathing i:nth-child(1) { background: var(--gold); left: -10%; top: 18%; }
+.breathing i:nth-child(2) { background: var(--red); right: -14%; top: 30%; animation-delay: -4s; }
+.breathing i:nth-child(3) { background: #7a5cd6; left: 20%; top: 52%; animation-delay: -8s; opacity: .14; }
+.breathing i:nth-child(4) { background: var(--green); right: 6%; top: 8%; animation-delay: -11s; opacity: .13; }
+@keyframes drift { to { transform: translate(14%, 10%) scale(1.15); } }
+.screen > * { position: relative; z-index: 1; }
+.screen > .breathing, .screen > .sheet, .screen > .tabbar { position: absolute; }
+.screen > .breathing { z-index: 0; }
+.screen > .sheet { z-index: 61; }
+.screen > .tabbar { z-index: 40; }
+
+/* A light bar that sweeps across a button now and then */
+.sheen { position: relative; overflow: hidden; }
+.sheen::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent); animation: sheen 3.2s ease-in-out infinite; }
+@keyframes sheen { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+
+/* ?still in the address turns motion off, for checking layouts. */
+body.still *, body.still *::before, body.still *::after { animation: none !important; transition: none !important; }
+
+/* ───────── The pages held back until it is theirs (js/parts.js: sealedCard) ─────────
+   A mosaic of their own pages: each one tiny and softened. */
+
+.sealed { display: grid; justify-items: center; gap: 14px; }
+.sealed-grid { --gap: 6px; width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap); }
+.sealed-grid > i { flex: none; width: calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)); aspect-ratio: 800 / 1029; border-radius: 1.5px; overflow: hidden; background: #fff;
+  box-shadow: 0 0 0 .5px rgba(18,18,18,.1), 0 2px 6px rgba(0,0,0,.1); }
+/* softened, and drawn a touch large so the soft edge falls outside the tile */
+.sealed-grid > i > * { width: 100%; filter: blur(1px) saturate(1.08); scale: 1.06; }
+.sealed .why { font: 400 13px/18px var(--sans); text-align: center; color: var(--muted); white-space: nowrap; }
+.sealed .why b { display: block; margin-bottom: 2px; font: italic 400 22px/25px var(--serif); color: var(--ink); }
+
+/* A piece gliding from one screen to the next (js/app.js: travel) */
+.traveller { position: absolute; z-index: 50; pointer-events: none; transform-origin: 50% 50%; overflow: hidden; box-shadow: 0 12px 30px rgba(0,0,0,.16); will-change: transform; }
+
+/* A number that rolls to its new value, digit by digit (the paywall's total) */
+.roll .col { display: inline-block; overflow: hidden; height: 1.3em; line-height: 1.3em; vertical-align: bottom; }
+.roll .strip { display: flex; flex-direction: column; }
+.roll .strip.up { animation: roll-up .5s var(--ease) both; }
+.roll .strip.down { animation: roll-down .5s var(--ease) both; }
+@keyframes roll-up { to { transform: translateY(-50%); } }
+@keyframes roll-down { from { transform: translateY(-50%); } }
+
+/* The back button every screen gets (unless it has its own) */
+.screen > .backer { position: absolute; z-index: 45; left: 10px; top: calc(var(--safe-top) + 4px); width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(255,255,255,.74); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 1px 5px rgba(0,0,0,.1); }
+.screen > .backer::before { content: ""; position: absolute; left: 14px; top: 12.5px; width: 9px; height: 9px; border-left: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg); }
+.screen > .backer:active { transform: scale(.92); }
+
+/* ═════════ SHARED TYPE AND LISTS ═════════
+   What every screen shares is only this: the italic serif for headlines,
+   small tracked capitals for labels, and lists as thin ruled lines rather
+   than floating cards. Each screen's own idea and motion lives in its file. */
+
+/* A small tracked label: the top of a screen, or over a section */
+.kicker { font: 500 11px/14px var(--sans); letter-spacing: 1.8px; text-transform: uppercase; color: var(--muted); text-align: center; }
+/* The headline */
+.h-print { font: italic 400 34px/36px var(--serif); letter-spacing: -0.2px; text-align: center; }
+
+/* A ruled list: rows between thin lines (an order form, a contents page) */
+.ruled { border-top: 1px solid var(--rule); }
+.ruled > * { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 2px; border-bottom: 1px solid var(--rule); text-align: left; }
+.ruled b { font: 600 15px/20px var(--sans); }
+.ruled p { font: 400 13px/18px var(--sans); color: var(--muted); margin-top: 1px; }
+.ruled .grow { flex: 1; }
+.ruled .amount { font: 600 15px/20px var(--sans); white-space: nowrap; }
+
+/* The line of stages (pick, designed, printed, posted…) */
+.stages { list-style: none; margin: 0; padding: 0; display: flex; width: 100%; font: 500 11px/14px var(--sans); color: #a4a4a8; text-align: center; }
+.stages li { flex: 1; padding-top: 14px; position: relative; }
+.stages li::before { content: ""; position: absolute; z-index: 1; top: 0; left: 50%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--rule); }
+.stages li::after { content: ""; position: absolute; top: 3.5px; left: -50%; width: 100%; height: 1px; background: var(--rule); }
+.stages li:first-child::after { display: none; }
+.stages li.on { color: var(--ink); }
+.stages li.on::before, .stages li.on::after { background: var(--ink); }
+.stages li.now::before { animation: stage-pulse 2.2s ease-out infinite; }
+.stages li.now + li::after { height: 1.5px; background: linear-gradient(90deg, var(--ink) 0 30%, var(--rule) 60% 100%); background-size: 300% 100%; background-position: 100% 0; animation: stage-flow 2.2s linear infinite; }
+@keyframes stage-pulse { 0% { box-shadow: 0 0 0 0 rgba(18,18,18,.35); } 70%, 100% { box-shadow: 0 0 0 9px rgba(18,18,18,0); } }
+@keyframes stage-flow { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+
+/* ═════════ SHARED MOTION ═════════ */
+
+/* A screen's pieces arriving one after another: put "cascade" on the parent. */
+.cascade > * { animation: cascade-in .7s var(--ease) backwards; animation-delay: calc(120ms + var(--n, 0) * 80ms); }
+.cascade > :nth-child(2) { --n: 1; } .cascade > :nth-child(3) { --n: 2; } .cascade > :nth-child(4) { --n: 3; } .cascade > :nth-child(5) { --n: 4; }
+.cascade > :nth-child(6) { --n: 5; } .cascade > :nth-child(7) { --n: 6; } .cascade > :nth-child(n+8) { --n: 7; }
+@keyframes cascade-in { from { opacity: 0; translate: 0 16px; } }
+.resumed .cascade > * { animation: none; }
+
+/* A paper tile thrown by Parts.burst */
+.tile { position: absolute; z-index: 30; left: 50%; top: 50%; border-radius: 1.5px; pointer-events: none; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+
+/* A piece that tilts under the finger (Parts.tilt) */
+.tilts { transform: perspective(700px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)); transition: transform .6s var(--spring), box-shadow .4s; touch-action: none; will-change: transform; }
+.tilts.held { transition: transform .08s linear, box-shadow .2s; }
+.tilts .gloss { position: absolute; inset: 0; z-index: 9999; pointer-events: none; opacity: 0; transition: opacity .4s;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,.42), rgba(255,255,255,0) 58%); mix-blend-mode: soft-light; }
+.tilts.held .gloss { opacity: 1; }
+
+/* ═════════ THE SHARED COPY ═════════
+   On the internet (or with ?guest in the address) a visitor sees only the
+   phone: no lists of screens, no options, no "paid" switch. */
+body.guest .bench { grid-template-columns: 1fr; }
+body.guest .bench aside, body.guest .paid-chip, body.guest .felt, body.guest .gear, body.guest .device-options { display: none !important; }

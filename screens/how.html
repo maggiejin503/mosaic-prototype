@@ -1,0 +1,96 @@
+<!-- How it works: three small animations, one after the other.
+     A tap moves on; after the third has shown, a tap continues. -->
+<section class="screen s-how" data-enter="fade">
+  <div class="t-wordmark mark">mosaic</div>
+  <h2>How it works</h2>
+
+  <div class="panel">
+    <!-- 01: photos being picked -->
+    <div class="slide picking">
+      <div class="grid"></div>
+    </div>
+    <!-- 02: the words being written -->
+    <div class="slide writing">
+      <div class="line"><img src="assets/photos/onboarding-4.jpg" alt=""><p><b>The pond</b><span>Sat by the water and stayed a while. First bit of colour coming into the trees.</span></p></div>
+      <div class="line"><img src="assets/photos/onboarding-10.jpg" alt=""><p><b>Glacier day</b><span>Crampons on, out on the ice, staring up at those blue spires. Big day.</span></p></div>
+      <div class="line"><img src="assets/photos/onboarding-2.jpg" alt=""><p><b>Fire night</b><span>Got the fire going down by the lake, marshmallows out, all of us around it.</span></p></div>
+    </div>
+    <!-- 03: the magazine arriving -->
+    <div class="slide arriving">
+      <div class="mini"></div>
+    </div>
+  </div>
+
+  <div class="num">01</div>
+  <div class="what">Choose your photos</div>
+  <div class="bars"><i></i><i></i><i></i></div>
+
+  <div class="grow"></div>
+  <div class="tap-on" data-hint style="opacity:0">Tap to continue →</div>
+</section>
+
+<style>
+  .s-how { align-items: center; }
+  .s-how .mark { margin-top: 28px; }
+  .s-how h2 { margin-top: 40px; font: 700 17px/22px var(--sans); }
+  .s-how .panel { position: relative; width: 56%; aspect-ratio: 8.5 / 11; margin-top: 26px; }
+  .s-how .slide { position: absolute; inset: 0; background: #fff; box-shadow: 0 0 0 .5px rgba(18,18,18,.18), 0 14px 30px rgba(0,0,0,.08); border-radius: 3px; overflow: hidden;
+    opacity: 0; transform: translateX(90px) scale(.96); transition: opacity .45s, transform .6s var(--spring); pointer-events: none; }
+  .s-how .slide.on { opacity: 1; transform: none; }
+  .s-how .slide.gone { opacity: 0; transform: translateX(-90px) scale(.96); }
+
+  .s-how .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 8px; height: 100%; }
+  .s-how .grid div { position: relative; overflow: hidden; border-radius: 2px; }
+  .s-how .grid img { width: 100%; height: 100%; object-fit: cover; transition: opacity .3s; }
+  .s-how .grid .picked img { opacity: .78; }
+  .s-how .grid i { position: absolute; right: 4px; bottom: 4px; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); transform: scale(0); transition: transform .35s var(--spring); }
+  .s-how .grid i::after { content: ""; position: absolute; left: 5px; top: 3px; width: 4px; height: 7px; border: solid #fff; border-width: 0 1.5px 1.5px 0; transform: rotate(40deg); }
+  .s-how .grid .picked i { transform: scale(1); }
+
+  .s-how .writing { padding: 12px 10px; display: grid; gap: 10px; align-content: center; }
+  .s-how .line { display: flex; gap: 8px; align-items: flex-start; }
+  .s-how .line img { width: 30%; aspect-ratio: 1; object-fit: cover; border-radius: 2px; }
+  .s-how .line p { flex: 1; font: 400 8.5px/11.5px var(--sans); color: rgba(18,18,18,.72); }
+  .s-how .line b { display: block; font: 400 13px/15px var(--serif); color: var(--ink); margin-bottom: 2px; }
+
+  .s-how .arriving { background: none; box-shadow: none; overflow: visible; display: grid; place-items: center; }
+  .s-how .mini { width: 86%; transform-origin: 50% 100%; }
+  .s-how .arriving.on .mini { animation: letterbox 1.5s var(--ease) both; }
+  @keyframes letterbox { 0% { transform: translateY(-70%) rotate(-6deg); opacity: 0; } 30% { transform: none; opacity: 1; } 45% { transform: rotate(-3.5deg); } 60% { transform: rotate(2.8deg); } 75% { transform: rotate(-1.8deg); } 88% { transform: rotate(1deg); } 100% { transform: none; } }
+
+  .s-how .num { margin-top: 30px; font: italic 400 20px/24px var(--serif); color: var(--muted); }
+  .s-how .what { margin-top: 4px; font: 600 20px/26px var(--sans); letter-spacing: -0.4px; }
+  .s-how .bars { display: flex; gap: 5px; margin-top: 18px; }
+  .s-how .bars i { width: 8px; height: 3px; border-radius: 2px; background: rgba(18,18,18,.14); transition: .3s; }
+  .s-how .bars i.on { width: 22px; background: var(--ink); }
+</style>
+
+<script>
+  const steps = ["Choose your photos", "Words by us, or by you", "It arrives in the mail"];
+  const slides = [...screen.querySelectorAll(".slide")], bars = [...screen.querySelectorAll(".bars i")];
+  const hint = screen.querySelector("[data-hint]");
+
+  // 01: twelve photos, six of them ticked one by one.
+  const grid = screen.querySelector(".grid");
+  [5, 6, 7, 8, 9, 11, 12, 13, 15, 16, 17, 18].forEach((n) => { grid.insertAdjacentHTML("beforeend", `<div><img src="assets/photos/onboarding-${n}.jpg" alt=""><i></i></div>`); });
+  // 03: a cover, from this month's real design.
+  const coverIssue = app.state.photos.length ? app.issue() : { photos: { "-1": SAMPLE_COVER }, name: "", dedication: "" };
+  const mini = Magazine.draw(Magazine.pages()[0], coverIssue); mini.classList.add("leaf");
+  screen.querySelector(".mini").appendChild(mini);
+
+  let at = -1, seenAll = false, timer;
+  function show(i) {
+    at = i;
+    slides.forEach((s, k) => { s.classList.toggle("on", k === i); s.classList.toggle("gone", k < i); });
+    bars.forEach((b, k) => b.classList.toggle("on", k === i));
+    screen.querySelector(".num").textContent = "0" + (i + 1);
+    screen.querySelector(".what").textContent = steps[i];
+    if (i === 0) [0, 2, 4, 5, 7, 9].forEach((tile, k) => app.later(500 + k * 280, () => grid.children[tile].classList.add("picked")));
+    if (i === 1) screen.querySelectorAll(".line span").forEach((s, k) => { const text = s.dataset.text || (s.dataset.text = s.textContent); s.textContent = ""; app.later(300 + k * 700, () => Parts.type(s, text, 160)); });
+    if (i === 2) { seenAll = true; app.later(1200, () => { hint.style.opacity = 1; }); Magazine.fit(mini); }
+    clearTimeout(timer);
+    if (i < 2 && !app.bare) timer = app.later(3200, () => show(i + 1));
+  }
+  screen.addEventListener("click", () => { if (seenAll) app.go("next", "fade"); else show(at + 1); });
+  show(0);
+</script>

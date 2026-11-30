@@ -1,0 +1,29 @@
+<!-- "What's your name?" The whole page is the button. -->
+<section class="screen s-name" data-enter="fade">
+  <img class="spread" src="assets/photos/onboarding-3.jpg" alt="">
+  <div class="t-wordmark mark">mosaic</div>
+  <h1>What’s your name?</h1>
+  <input class="who" type="text" placeholder="Full name" autocomplete="name" autocapitalize="words" value="{{name}}">
+  <div class="grow"></div>
+  <div class="tap-on wait" data-hint>Type to continue →</div>
+</section>
+
+<style>
+  .s-name .mark { position: absolute; right: 24px; top: calc(var(--safe-top) + 14px); }
+  .s-name .spread { position: absolute; z-index: 0; left: -8%; top: calc(var(--safe-top) - 10px); width: 52%; border-radius: 10px; transform: rotate(-4deg); box-shadow: 0 18px 40px rgba(0,0,0,.2); }
+  .s-name h1 { margin-top: 300px; text-align: center; font: 700 22px/28px var(--sans); letter-spacing: -0.4px; }
+  .s-name .who { margin: 30px 60px 0; padding: 8px 0 10px; border: 0; border-bottom: 1px solid var(--rule); text-align: center; font: 400 17px/24px var(--sans); outline: none; caret-color: var(--red); background: none; border-radius: 0; }
+  .s-name .who:focus { border-color: var(--ink); }
+</style>
+
+<script>
+  const field = screen.querySelector(".who"), hint = screen.querySelector("[data-hint]");
+  const ready = () => field.value.trim().length >= 2;
+  const show = () => { hint.textContent = ready() ? "Tap to continue →" : "Type to continue →"; hint.classList.toggle("wait", !ready()); };
+  const on = () => { if (!ready()) return field.focus(); app.state.name = field.value.trim(); app.save(); app.go("next", "fade"); };
+  field.addEventListener("input", show);
+  field.addEventListener("keydown", (e) => { if (e.key === "Enter") on(); });
+  screen.addEventListener("click", (e) => { if (e.target !== field && !e.target.closest(".backer")) on(); });   // the whole page continues, except the field and the back button
+  show();
+  if (!app.bare) app.later(500, () => field.focus({ preventScroll: true }));
+</script>
